@@ -93,7 +93,7 @@ export function OrganizationsTable({ organizations, filtered }: { organizations:
               <Td className="whitespace-nowrap text-slate-500">{formatDate(organization.creeLe)}</Td>
               <Td className="whitespace-nowrap text-slate-500">{organization.lastActivityLabel ?? "Jamais"}</Td>
               {/* Le détail s'ouvre en cliquant la ligne (ou le nom, au clavier). */}
-              <Td className="sm:sticky sm:right-0 whitespace-nowrap bg-white text-right sm:shadow-[-1px_0_0_0_rgb(241_245_249)]">
+              <Td className="sm:sticky sm:right-0 whitespace-nowrap bg-surface text-right sm:shadow-[-1px_0_0_0_rgb(241_245_249)]">
                 <OrganizationStatusButton organization={organization} compact />
               </Td>
             </Tr>

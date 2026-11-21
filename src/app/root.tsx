@@ -39,7 +39,7 @@ export function RootError() {
         <div className="mt-6 flex justify-center">
           <a
             href=""
-            className="inline-flex h-9 items-center justify-center rounded-lg bg-brand-600 px-3.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-brand-700"
+            className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-3.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-primary-hover"
           >
             Réessayer
           </a>

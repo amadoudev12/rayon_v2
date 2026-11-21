@@ -47,7 +47,7 @@ export default function AdminProfilePage() {
             <ul className="divide-y divide-slate-100">
               {superAdmins.map((account) => (
                 <li key={account.id} className="flex items-center gap-3 px-5 py-3.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-semibold text-white">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-inverse text-xs font-semibold text-inverse-fg">
                     {initials(account.prenom, account.nom)}
                   </span>
                   <div className="min-w-0 flex-1">

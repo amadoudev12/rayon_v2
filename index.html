@@ -6,6 +6,22 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <title>Rayon</title>
     <meta name="description" content="Solution SaaS moderne de gestion commerciale pour petits commerçants" />
+    <meta name="theme-color" content="#0d1b36" />
+    <script>
+      // Thème posé avant le premier affichage, pour éviter tout flash (voir src/lib/theme.ts).
+      // La page d'accueil et la démo restent en thème clair.
+      (function () {
+        var theme = "light";
+        try {
+          var preference = localStorage.getItem("rayon:theme") || "system";
+          var path = location.pathname;
+          var marketing = path === "/" || path.indexOf("/demo") === 0;
+          var dark = preference === "dark" || (preference === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+          if (dark && !marketing) theme = "dark";
+        } catch (error) {}
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script>
   </head>
   <body class="h-full bg-canvas font-sans text-slate-900">
     <div id="root" class="contents"></div>

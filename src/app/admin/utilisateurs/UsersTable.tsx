@@ -60,7 +60,7 @@ export function UsersTable({ users, filtered }: { users: UserRow[]; filtered: bo
                 <div className="flex items-center gap-3">
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ring-1 ring-inset ${
-                      user.superAdmin ? "bg-slate-900 text-white ring-slate-900" : "bg-slate-100 text-slate-600 ring-slate-200/70"
+                      user.superAdmin ? "bg-inverse text-inverse-fg ring-inverse" : "bg-slate-100 text-slate-600 ring-slate-200/70"
                     }`}
                   >
                     {initials(user.prenom, user.nom)}
@@ -108,7 +108,7 @@ export function UsersTable({ users, filtered }: { users: UserRow[]; filtered: bo
               </Td>
               <Td className="whitespace-nowrap text-slate-500">{formatDate(user.creeLe)}</Td>
               <Td className="whitespace-nowrap text-slate-500">{user.lastActivityLabel ?? "Jamais"}</Td>
-              <Td className="sm:sticky sm:right-0 whitespace-nowrap bg-white text-right sm:shadow-[-1px_0_0_0_rgb(241_245_249)]">
+              <Td className="sm:sticky sm:right-0 whitespace-nowrap bg-surface text-right sm:shadow-[-1px_0_0_0_rgb(241_245_249)]">
                 {/* Les comptes super administrateur ne se désactivent pas depuis l'interface. */}
                 {!user.superAdmin && <UserStatusButton user={user} compact />}
               </Td>

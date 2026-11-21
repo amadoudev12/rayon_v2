@@ -1,6 +1,17 @@
+import { Icon } from "@/components/ui/Icon";
+import { BrandMark } from "./BrandMark";
+import { ThemeMenu } from "./HeaderMenus";
+
+const HIGHLIGHTS = [
+  { icon: "cart", text: "Ventes, crédits et encaissements enregistrés en quelques secondes" },
+  { icon: "boxes", text: "Stock suivi à chaque mouvement, alertes avant la rupture" },
+  { icon: "trendingUp", text: "Marge, dépenses et bénéfice calculés pour vous" },
+] as const;
+
 /**
  * Cadre commun des écrans hors application (connexion, inscription,
- * onboarding) : logo, titre et contenu centrés sur un fond sobre.
+ * onboarding, mot de passe) : panneau bleu nuit aux couleurs de Rayon sur
+ * grand écran, formulaire centré, choix du thème toujours accessible.
  */
 export function AuthShell({
   title,
@@ -14,24 +25,56 @@ export function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-canvas px-4 py-12">
-      {/* Trame très légère en arrière-plan, estompée vers les bords. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#e2e8f0_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f0_1px,transparent_1px)] bg-size-[48px_48px] opacity-40 mask-[radial-gradient(ellipse_at_top,black_20%,transparent_65%)]"
-      />
-      <div className={`relative w-full animate-slide-up ${width === "lg" ? "max-w-xl" : "max-w-sm"}`}>
-        <div className="mb-8 flex flex-col items-center text-center">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 shadow-xs ring-1 ring-inset ring-white/10">
-            <svg className="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6" />
-            </svg>
-          </div>
-          <h1 className="mt-5 text-xl font-semibold tracking-tight text-slate-900">{title}</h1>
-          {subtitle && <p className="mt-1.5 text-sm text-slate-500">{subtitle}</p>}
+    <div className="flex min-h-screen bg-canvas">
+      {/* Panneau d'identité (grand écran) */}
+      <aside className="relative hidden w-[42%] max-w-xl shrink-0 flex-col justify-between overflow-hidden bg-sidebar p-10 text-sidebar-fg lg:flex xl:p-12">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.04)_1px,transparent_1px)] bg-size-[44px_44px] mask-[radial-gradient(ellipse_at_top_left,black_10%,transparent_70%)]"
+        />
+        <div className="relative flex items-center gap-3">
+          <BrandMark className="h-9 w-9" />
+          <span className="text-lg font-semibold tracking-tight text-white">Rayon</span>
         </div>
-        {children}
-        <p className="mt-8 text-center text-xs text-slate-400">Gestion de magasin · Votre commerce, simplifié.</p>
+
+        <div className="relative">
+          <h2 className="max-w-sm text-3xl font-semibold leading-tight tracking-tight text-white">
+            La gestion de votre commerce, en toute clarté.
+          </h2>
+          <ul className="mt-8 space-y-4">
+            {HIGHLIGHTS.map((item) => (
+              <li key={item.text} className="flex items-start gap-3 text-[15px] text-sidebar-muted">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-active text-sidebar-accent">
+                  <Icon name={item.icon} className="h-4 w-4" />
+                </span>
+                <span className="pt-1.5">{item.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <p className="relative text-xs text-sidebar-subtle">Rayon · Gestion de magasin</p>
+      </aside>
+
+      {/* Formulaire */}
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        <div className="flex h-16 items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-2.5 lg:invisible">
+            <BrandMark className="h-8 w-8" />
+            <span className="text-[15px] font-semibold tracking-tight text-slate-900">Rayon</span>
+          </div>
+          <ThemeMenu />
+        </div>
+
+        <main className="flex flex-1 flex-col items-center justify-center px-4 pb-12 pt-4">
+          <div className={`w-full animate-slide-up ${width === "lg" ? "max-w-xl" : "max-w-sm"}`}>
+            <div className="mb-7">
+              <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
+              {subtitle && <p className="mt-1.5 text-sm text-slate-500">{subtitle}</p>}
+            </div>
+            {children}
+          </div>
+        </main>
       </div>
     </div>
   );

@@ -1,5 +1,8 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { Icon } from "./Icon";
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function Modal({
   open,
@@ -14,14 +17,39 @@ export function Modal({
   title: string;
   description?: string;
   children: React.ReactNode;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  // `onClose` change souvent d'identité (fonction fléchée du parent) : la
+  // fenêtre ne doit pas se réinitialiser (ni perdre le focus) pour autant.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!open) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        onCloseRef.current();
+        return;
+      }
+      // Le focus clavier reste dans la fenêtre (Tab / Maj + Tab).
+      if (event.key !== "Tab" || !dialogRef.current) return;
+      const focusables = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+        (element) => element.offsetParent !== null,
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", handleKeyDown);
     document.body.style.overflow = "hidden";
@@ -31,12 +59,13 @@ export function Modal({
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = "";
+      if (previouslyFocused?.isConnected) previouslyFocused.focus({ preventScroll: true });
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open || typeof document === "undefined") return null;
 
-  const maxWidth = { sm: "sm:max-w-md", md: "sm:max-w-lg", lg: "sm:max-w-2xl" }[size];
+  const maxWidth = { sm: "sm:max-w-md", md: "sm:max-w-lg", lg: "sm:max-w-2xl", xl: "sm:max-w-4xl" }[size];
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
@@ -44,7 +73,7 @@ export function Modal({
         type="button"
         aria-label="Fermer"
         onClick={onClose}
-        className="absolute inset-0 animate-fade-in cursor-default bg-slate-950/40 backdrop-blur-[2px]"
+        className="absolute inset-0 animate-fade-in cursor-default bg-overlay backdrop-blur-[2px]"
         tabIndex={-1}
       />
       <div
@@ -53,9 +82,11 @@ export function Modal({
         aria-modal="true"
         aria-labelledby="modal-title"
         tabIndex={-1}
-        className={`relative z-10 flex max-h-[92vh] w-full ${maxWidth} animate-scale-in flex-col rounded-t-2xl bg-white shadow-popover outline-none ring-1 ring-slate-900/5 sm:rounded-2xl`}
+        className={`relative z-10 flex max-h-[92dvh] w-full ${maxWidth} animate-scale-in flex-col rounded-t-2xl border border-slate-200/60 bg-surface shadow-popover outline-none sm:rounded-2xl`}
       >
-        <div className="flex items-start justify-between gap-4 px-5 pb-3 pt-5 sm:px-6">
+        {/* Poignée : rappelle sur mobile que la fenêtre vient du bas de l'écran. */}
+        <span aria-hidden className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-slate-200 sm:hidden" />
+        <div className="flex items-start justify-between gap-4 px-5 pb-3 pt-4 sm:px-6 sm:pt-5">
           <div className="min-w-0">
             <h2 id="modal-title" className="text-base font-semibold tracking-tight text-slate-900">
               {title}
@@ -66,11 +97,9 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Fermer la fenêtre"
-            className="-mr-1.5 -mt-1 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
+            className="-mr-1.5 -mt-1 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
           >
-            <svg className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
-            </svg>
+            <Icon name="x" className="h-4.5 w-4.5" />
           </button>
         </div>
         <div className="scrollbar-thin overflow-y-auto px-5 pb-5 sm:px-6 sm:pb-6">{children}</div>

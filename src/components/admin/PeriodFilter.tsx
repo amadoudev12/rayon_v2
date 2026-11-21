@@ -1,3 +1,4 @@
+import { SEGMENTED_ACTIVE, SEGMENTED_GROUP, SEGMENTED_IDLE, SEGMENTED_OPTION } from "@/components/ui/segmented";
 import { Link } from "@/lib/navigation";
 import { PLATFORM_RANGES, type PlatformRange } from "@/lib/services/platform";
 
@@ -14,10 +15,10 @@ function buildHref(basePath: string, searchParams: SearchParams, changes: Record
   return `${basePath}?${params.toString()}`;
 }
 
-const GROUP = "inline-flex rounded-lg border border-slate-200 bg-white p-0.5 shadow-xs";
-const OPTION = "rounded-md px-2.5 py-1 text-[13px] font-medium transition-colors duration-150";
-const OPTION_ACTIVE = "bg-slate-900 text-white";
-const OPTION_IDLE = "text-slate-600 hover:bg-slate-100 hover:text-slate-900";
+const GROUP = SEGMENTED_GROUP;
+const OPTION = SEGMENTED_OPTION;
+const OPTION_ACTIVE = SEGMENTED_ACTIVE;
+const OPTION_IDLE = SEGMENTED_IDLE;
 
 /**
  * Choix de la période. De simples liens : l'état vit dans l'URL, les

@@ -39,6 +39,15 @@ export type QuoteToConvert = {
 
 const PAYMENT_METHODS = Object.entries(PAYMENT_METHOD_LABELS).map(([value, label]) => ({ value, label }));
 
+/** Icône de chaque mode de paiement (boutons de la caisse). */
+const PAYMENT_ICONS: Record<string, string> = {
+  CASH: "banknote",
+  MOBILE_MONEY: "smartphone",
+  CARD: "creditCard",
+  CREDIT: "handCoins",
+  OTHER: "more",
+};
+
 /**
  * Vente en cours de saisie, sous la forme attendue par le serveur : sert au
  * brouillon automatique (navigateur) et aux ventes en attente (serveur).
@@ -213,6 +222,13 @@ export function SaleForm({
   const [submitting, setSubmitting] = useState(false);
   const saleKey = useRef<string | null>(null);
   const [createdId, setCreatedId] = useState<number | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // Sur ordinateur, la recherche est prête dès l'ouverture : le caissier tape
+  // directement (pas sur mobile, où le clavier masquerait l'écran).
+  useEffect(() => {
+    if (window.matchMedia("(min-width: 1024px)").matches) searchRef.current?.focus({ preventScroll: true });
+  }, []);
 
   const filteredProducts = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -404,8 +420,19 @@ export function SaleForm({
     </Button>
   );
 
+  const articleCount = cart.reduce((count, line) => count + line.quantity, 0);
+
+  /** Entrée dans la recherche : ajoute le premier produit disponible et vide le champ. */
+  function addFirstMatch() {
+    if (!search.trim()) return;
+    const candidate = filteredProducts.find((product) => isQuote || product.quantiteStock > 0);
+    if (!candidate) return;
+    addToCart(candidate);
+    setSearch("");
+  }
+
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+    <div className={`grid grid-cols-1 items-start gap-4 sm:gap-6 lg:grid-cols-3 ${cart.length > 0 && !createdId ? "pb-24 lg:pb-0" : ""}`}>
       {fromQuote && !isQuote && (
         <div className="space-y-2 lg:col-span-3">
           {fromQuote.venteId ? (
@@ -451,14 +478,29 @@ export function SaleForm({
         />
         <div className="p-4">
           <div className="relative mb-4">
-            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-400" />
             <input
+              ref={searchRef}
+              type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter") return;
+                event.preventDefault();
+                addFirstMatch();
+              }}
               placeholder="Rechercher un produit à ajouter…"
               aria-label="Rechercher un produit"
-              className={`${inputClass} h-10 pl-9`}
+              aria-describedby="product-search-hint"
+              className={`${inputClass} h-11 pl-10 text-[15px] sm:pr-28`}
             />
+            <kbd
+              id="product-search-hint"
+              className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-md border font-sans border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium text-slate-400 sm:block"
+              title="Entrée ajoute le premier résultat"
+            >
+              Entrée ↵ ajoute
+            </kbd>
           </div>
 
           {filteredProducts.length === 0 ? (
@@ -467,13 +509,17 @@ export function SaleForm({
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-3">
               {filteredProducts.map((product) => {
                 const outOfStock = product.quantiteStock <= 0;
+                const inCart = cart.find((line) => line.productId === product.id)?.quantity ?? 0;
                 return (
                   <button
                     key={product.id}
                     type="button"
                     disabled={outOfStock && !isQuote}
                     onClick={() => addToCart(product)}
-                    className="group flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-left shadow-xs transition-[border-color,background-color,box-shadow] duration-150 hover:border-brand-300 hover:bg-brand-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 active:translate-y-px disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-60 disabled:shadow-none"
+                    aria-label={`Ajouter ${product.nom}${inCart > 0 ? ` (${inCart} dans le panier)` : ""}`}
+                    className={`group flex min-h-15 items-center justify-between gap-3 rounded-xl border bg-surface px-3.5 py-2.5 text-left shadow-xs transition-[border-color,background-color,box-shadow] duration-150 hover:border-brand-300 hover:bg-brand-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 active:translate-y-px disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-60 disabled:shadow-none ${
+                      inCart > 0 ? "border-brand-300 bg-brand-50/30" : "border-slate-200"
+                    }`}
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-slate-900">{product.nom}</p>
@@ -487,9 +533,15 @@ export function SaleForm({
                         )}
                       </p>
                     </div>
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-50 text-slate-400 ring-1 ring-inset ring-slate-200 transition-colors group-hover:bg-brand-600 group-hover:text-white group-hover:ring-brand-600 group-disabled:bg-slate-50 group-disabled:text-slate-300 group-disabled:ring-slate-200">
-                      <Icon name="plus" className="h-4 w-4" />
-                    </span>
+                    {inCart > 0 ? (
+                      <span className="tabular flex h-8 min-w-8 shrink-0 items-center justify-center rounded-lg bg-primary px-2 text-sm font-semibold text-white shadow-xs">
+                        {inCart}
+                      </span>
+                    ) : (
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-slate-400 ring-1 ring-inset ring-slate-200 transition-colors group-hover:bg-primary group-hover:text-white group-hover:ring-transparent group-disabled:bg-slate-50 group-disabled:text-slate-300 group-disabled:ring-slate-200">
+                        <Icon name="plus" className="h-4 w-4" />
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -498,12 +550,17 @@ export function SaleForm({
         </div>
       </Card>
 
-      <Card className="lg:sticky lg:top-20">
+      <Card className="lg:sticky lg:top-22">
+        <div id="sale-cart" className="scroll-mt-20" />
         <CardHeader
           title={isQuote ? "Devis" : "Panier"}
-          description={cart.length === 0 ? "Aucun article" : `${cart.length} article(s)`}
+          description={
+            cart.length === 0
+              ? "Aucun article"
+              : `${cart.length} produit${cart.length > 1 ? "s" : ""} · ${articleCount} article${articleCount > 1 ? "s" : ""}`
+          }
         />
-        <div className="scrollbar-thin max-h-80 divide-y divide-slate-100 overflow-y-auto">
+        <div className="scrollbar-thin max-h-80 divide-y divide-slate-100 overflow-y-auto lg:max-h-[min(22rem,40vh)]">
           {cart.length === 0 ? (
             <EmptyState compact icon="cart" title={isQuote ? "Devis vide" : "Panier vide"} description="Ajoutez des produits pour commencer." />
           ) : (
@@ -514,13 +571,14 @@ export function SaleForm({
                   <button
                     type="button"
                     onClick={() => removeLine(line.productId)}
-                    aria-label="Retirer"
-                    className="-mr-1.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 hover:bg-red-50 hover:text-red-600 focus-visible:ring-red-300"
+                    aria-label={`Retirer ${line.name} du panier`}
+                    title="Retirer du panier"
+                    className="-mr-1.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 hover:bg-red-50 hover:text-red-600 focus-visible:ring-red-500/40"
                   >
                     <Icon name="trash" className="h-4 w-4" />
                   </button>
                 </div>
-                <div className="tabular mt-1.5 flex items-center gap-1.5 text-xs text-slate-500">
+                <div className="tabular mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-2 text-xs text-slate-500">
                   {/* Prix unitaire : négociable pour ce client, le catalogue n'est pas modifié. */}
                   <input
                     type="number"
@@ -532,18 +590,18 @@ export function SaleForm({
                     onChange={(event) => updatePrice(line.productId, Number(event.target.value))}
                     aria-label={`Prix unitaire de ${line.name}`}
                     title="Prix unitaire : modifiable pour ce client"
-                    className={`tabular h-8 w-20 rounded-lg border bg-white px-2 text-right text-[13px] shadow-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30 ${
+                    className={`tabular h-8 w-20 rounded-lg border bg-surface px-2 text-right text-[13px] shadow-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30 ${
                       line.unitPrice !== line.catalogPrice ? "border-amber-300 text-amber-800" : "border-slate-200 text-slate-900"
                     }`}
                   />
                   <span aria-hidden>×</span>
-                  <div className="flex items-center rounded-lg border border-slate-200 bg-white shadow-xs">
+                  <div className="flex items-center rounded-lg border border-slate-200 bg-surface shadow-xs">
                     <button
                       type="button"
                       onClick={() => updateQuantity(line.productId, line.quantity - 1)}
                       disabled={line.quantity <= 1}
                       aria-label="Diminuer la quantité"
-                      className="flex h-8 w-6 items-center justify-center rounded-l-lg text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900 disabled:text-slate-300 disabled:hover:bg-transparent"
+                      className="flex h-8 w-8 items-center justify-center rounded-l-lg text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900 disabled:text-slate-300 disabled:hover:bg-transparent"
                     >
                       <Icon name="minus" className="h-3.5 w-3.5" />
                     </button>
@@ -554,14 +612,14 @@ export function SaleForm({
                       value={line.quantity}
                       onChange={(event) => updateQuantity(line.productId, Number(event.target.value))}
                       aria-label={`Quantité de ${line.name}`}
-                      className="tabular h-8 w-9 border-x border-slate-200 text-center text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-500/30"
+                      className="tabular h-8 w-10 border-x border-slate-200 bg-transparent text-center text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-500/30"
                     />
                     <button
                       type="button"
                       onClick={() => updateQuantity(line.productId, line.quantity + 1)}
                       disabled={line.quantity >= line.maxQuantity}
                       aria-label="Augmenter la quantité"
-                      className="flex h-8 w-6 items-center justify-center rounded-r-lg text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900 disabled:text-slate-300 disabled:hover:bg-transparent"
+                      className="flex h-8 w-8 items-center justify-center rounded-r-lg text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900 disabled:text-slate-300 disabled:hover:bg-transparent"
                     >
                       <Icon name="plus" className="h-3.5 w-3.5" />
                     </button>
@@ -634,8 +692,40 @@ export function SaleForm({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            {isQuote ? (
+          {!isQuote && (
+            <fieldset>
+              <legend className="mb-1.5 block text-[13px] font-medium text-slate-700">Paiement</legend>
+              {/* Boutons plutôt qu'une liste : un seul geste pour choisir le mode de paiement. */}
+              <div role="radiogroup" aria-label="Mode de paiement" className="grid grid-cols-3 gap-1.5">
+                {PAYMENT_METHODS.map((method) => {
+                  const selected = paymentMethod === method.value;
+                  return (
+                    <button
+                      key={method.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => setPaymentMethod(method.value)}
+                      className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg border px-1.5 py-2 text-center text-xs font-medium leading-tight transition-[color,background-color,border-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 ${
+                        selected
+                          ? "border-brand-500 bg-brand-50 text-brand-700 ring-1 ring-brand-500"
+                          : "border-slate-200 bg-surface text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                      }`}
+                    >
+                      <Icon
+                        name={PAYMENT_ICONS[method.value] ?? "wallet"}
+                        className={`h-4.5 w-4.5 ${selected ? "text-brand-600" : "text-slate-400"}`}
+                      />
+                      {method.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
+
+          <div className={isQuote ? "grid grid-cols-2 gap-3" : ""}>
+            {isQuote && (
               <div>
                 <label htmlFor="quoteValidity" className="mb-1.5 block text-[13px] font-medium text-slate-700">
                   Valable jusqu&apos;au
@@ -647,24 +737,6 @@ export function SaleForm({
                   onChange={(event) => setValidUntil(event.target.value)}
                   className={`${inputClass} h-9`}
                 />
-              </div>
-            ) : (
-              <div>
-                <label htmlFor="salePayment" className="mb-1.5 block text-[13px] font-medium text-slate-700">
-                  Paiement
-                </label>
-                <select
-                  id="salePayment"
-                  value={paymentMethod}
-                  onChange={(event) => setPaymentMethod(event.target.value)}
-                  className={selectClass}
-                >
-                  {PAYMENT_METHODS.map((method) => (
-                    <option key={method.value} value={method.value}>
-                      {method.label}
-                    </option>
-                  ))}
-                </select>
               </div>
             )}
 
@@ -737,9 +809,9 @@ export function SaleForm({
               <dt>Remise</dt>
               <dd>-{formatMoney(discount, currency)}</dd>
             </div>
-            <div className="flex items-baseline justify-between border-t border-slate-200/80 pt-2 text-slate-900">
-              <dt className="text-sm font-medium">Total</dt>
-              <dd className="text-lg font-semibold tracking-tight">{formatMoney(total, currency)}</dd>
+            <div className="flex items-baseline justify-between border-t border-slate-200/80 pt-2.5 text-slate-900">
+              <dt className="text-sm font-semibold">Total</dt>
+              <dd className="text-2xl font-semibold tracking-tight">{formatMoney(total, currency)}</dd>
             </div>
             {isCredit && (
               <>
@@ -755,15 +827,21 @@ export function SaleForm({
             )}
           </dl>
 
-          {creditError && cart.length > 0 && <p className="text-xs font-medium text-amber-700">{creditError}</p>}
+          {creditError && cart.length > 0 && (
+            <p className="flex items-start gap-1.5 text-xs font-medium text-amber-700" role="status">
+              <Icon name="alert" className="mt-px h-3.5 w-3.5 shrink-0" />
+              {creditError}
+            </p>
+          )}
 
           <Button
             className="w-full"
-            size="lg"
+            size="xl"
             disabled={cart.length === 0 || Boolean(creditError) || overCap}
             loading={submitting}
             onClick={submit}
           >
+            {!submitting && <Icon name={isQuote ? "file" : "check"} className="h-4.5 w-4.5" strokeWidth={2.2} />}
             {isQuote ? "Enregistrer le devis" : isCredit ? "Valider la vente à crédit" : "Encaisser la vente"}
           </Button>
           {!isQuote && !quote && (
@@ -774,6 +852,28 @@ export function SaleForm({
           )}
         </div>
       </Card>
+
+      {/* Mobile : total toujours visible pendant le choix des produits. */}
+      {cart.length > 0 && !createdId && (
+        <div className="fixed inset-x-0 bottom-0 z-30 animate-slide-up border-t border-slate-200 bg-surface/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-popover backdrop-blur-md lg:hidden">
+          <div className="mx-auto flex max-w-xl items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-slate-500">
+                {articleCount} article{articleCount > 1 ? "s" : ""} · {isQuote ? "Total du devis" : "Total"}
+              </p>
+              <p className="tabular truncate text-lg font-semibold tracking-tight text-slate-900">{formatMoney(total, currency)}</p>
+            </div>
+            <Button
+              type="button"
+              size="lg"
+              onClick={() => document.getElementById("sale-cart")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+            >
+              {isQuote ? "Voir le devis" : "Voir le panier"}
+              <Icon name="arrowDown" className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      )}
 
       {!isQuote && (
         <SaleDetailsModal

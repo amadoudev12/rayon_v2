@@ -1,4 +1,5 @@
 import { formatDate } from "@/lib/format";
+import { Icon } from "./Icon";
 
 export type SubscriptionAccess = {
   state: "UNMANAGED" | "TRIAL" | "ACTIVE" | "GRACE" | "READ_ONLY";
@@ -19,17 +20,21 @@ export function SubscriptionBanner({ access }: { access?: SubscriptionAccess | n
 
   if (access.state === "READ_ONLY") {
     return (
-      <div role="alert" className="border-b border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800">
-        Votre abonnement n&apos;est plus actif : l&apos;application est en lecture seule. Vos données restent consultables et exportables. Contactez Rayon pour le renouveler.
+      <div role="alert" className="mb-6 flex items-start gap-2.5 rounded-lg border border-red-200/80 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <Icon name="alertCircle" className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
+        <p>Votre abonnement n&apos;est plus actif : l&apos;application est en lecture seule. Vos données restent consultables et exportables. Contactez Rayon pour le renouveler.</p>
       </div>
     );
   }
   if (access.state === "GRACE" || access.endsSoon) {
     return (
-      <div role="status" className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800">
-        {access.state === "TRIAL" ? "Votre période d'essai" : "Votre abonnement"} se termine
-        {until ? ` le ${formatDate(until.toISOString())}` : " bientôt"}
-        {access.state === "GRACE" ? " (délai de grâce)" : ""}. Pensez à le renouveler pour continuer à enregistrer vos ventes.
+      <div role="status" className="mb-6 flex items-start gap-2.5 rounded-lg border border-amber-200/80 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+        <p>
+          {access.state === "TRIAL" ? "Votre période d'essai" : "Votre abonnement"} se termine
+          {until ? ` le ${formatDate(until.toISOString())}` : " bientôt"}
+          {access.state === "GRACE" ? " (délai de grâce)" : ""}. Pensez à le renouveler pour continuer à enregistrer vos ventes.
+        </p>
       </div>
     );
   }

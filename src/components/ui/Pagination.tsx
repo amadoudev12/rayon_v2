@@ -15,7 +15,7 @@ function buildHref(basePath: string, searchParams: SearchParams, page: number) {
 }
 
 const PAGE_LINK =
-  "inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[13px] font-medium text-slate-700 shadow-xs transition-colors hover:border-slate-300 hover:bg-slate-50";
+  "inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-surface px-2.5 text-[13px] font-medium text-slate-700 shadow-xs transition-colors hover:border-slate-300 hover:bg-slate-50";
 const PAGE_LINK_DISABLED = "pointer-events-none opacity-40 shadow-none";
 
 export function Pagination({

@@ -3,7 +3,7 @@ import { useRouter } from "@/lib/navigation";
 import { TableContainer, Table, Thead, Th, Tr, Td } from "@/components/ui/Table";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Badge } from "@/components/ui/Badge";
-import { Icon } from "@/components/ui/Icon";
+import { MenuItem, MenuSeparator, RowActions } from "@/components/ui/Dropdown";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/ToastProvider";
 import { formatMoney } from "@/lib/format";
@@ -63,7 +63,11 @@ export function ProductsTable({
               <Th className="text-right">Prix de vente</Th>
               <Th className="text-right">Stock</Th>
               <Th>Statut</Th>
-              {canManage && <Th className="text-right">Actions</Th>}
+              {canManage && (
+                <Th className="w-14 text-right">
+                  <span className="sr-only">Actions</span>
+                </Th>
+              )}
             </tr>
           </Thead>
           <tbody>
@@ -94,26 +98,23 @@ export function ProductsTable({
                   </Badge>
                 </Td>
                 {canManage && (
-                  <Td className="text-right">
-                    {/* Les boutons d'action ne doivent pas ouvrir le détail du produit. */}
-                    <div className="flex justify-end gap-1" onClick={(event) => event.stopPropagation()}>
-                      <button
-                        type="button"
-                        onClick={() => setEditing(product)}
-                        aria-label="Modifier"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-slate-300"
-                      >
-                        <Icon name="edit" className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleting(product)}
-                        aria-label="Supprimer"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 hover:bg-red-50 hover:text-red-600 focus-visible:ring-red-300"
-                      >
-                        <Icon name="trash" className="h-4 w-4" />
-                      </button>
-                    </div>
+                  <Td className="py-2 text-right">
+                    {/* Le menu d'actions n'ouvre pas le détail du produit (clic arrêté par le bouton). */}
+                    <RowActions label={`Actions pour ${product.nom}`}>
+                      <MenuItem icon="eye" onSelect={() => setViewing(product)}>
+                        Voir le détail
+                      </MenuItem>
+                      <MenuItem icon="edit" onSelect={() => setEditing(product)}>
+                        Modifier
+                      </MenuItem>
+                      <MenuItem icon="boxes" onSelect={() => setAdjusting(product)}>
+                        Ajuster le stock
+                      </MenuItem>
+                      <MenuSeparator />
+                      <MenuItem icon="trash" tone="danger" onSelect={() => setDeleting(product)}>
+                        Retirer
+                      </MenuItem>
+                    </RowActions>
                   </Td>
                 )}
               </Tr>

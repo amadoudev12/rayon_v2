@@ -29,7 +29,7 @@ export function loader({ request }: LoaderFunctionArgs) {
 
 const KIND_OPTIONS = ACTIVITY_KINDS.map((kind) => ({ value: kind, label: ACTIVITY_KIND_LABELS[kind] }));
 const PAGE_LINK =
-  "inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[13px] font-medium text-slate-700 shadow-xs transition-colors hover:border-slate-300 hover:bg-slate-50";
+  "inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-surface px-2.5 text-[13px] font-medium text-slate-700 shadow-xs transition-colors hover:border-slate-300 hover:bg-slate-50";
 
 export default function AdminActivityPage() {
   const { activity, organization, ...query } = useLoaderData<AdminActivityPageData>();

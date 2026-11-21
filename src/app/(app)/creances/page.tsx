@@ -1,3 +1,4 @@
+import { SEGMENTED_ACTIVE, SEGMENTED_GROUP, SEGMENTED_IDLE, SEGMENTED_OPTION } from "@/components/ui/segmented";
 import { useState } from "react";
 import { useLoaderData, type LoaderFunctionArgs } from "react-router";
 import { loadPage } from "@/lib/api";
@@ -94,14 +95,14 @@ export default function CreditsPage() {
 
       <Card>
         <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 shadow-xs" role="group" aria-label="Statut">
+          <div className={SEGMENTED_GROUP} role="group" aria-label="Statut">
             {STATUS_FILTERS.map((filter) => (
               <Link
                 key={filter.value}
                 href={filterHref(filter.value)}
                 aria-current={status === filter.value ? "true" : undefined}
-                className={`rounded-md px-2.5 py-1 text-[13px] font-medium transition-colors duration-150 ${
-                  status === filter.value ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                className={`${SEGMENTED_OPTION} ${
+                  status === filter.value ? SEGMENTED_ACTIVE : SEGMENTED_IDLE
                 }`}
               >
                 {filter.label}

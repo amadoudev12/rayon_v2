@@ -1,5 +1,6 @@
 import { Link } from "@/lib/navigation";
 import { useDocumentTitle } from "@/lib/document";
+import { useForceLightTheme } from "@/lib/theme";
 import { Icon } from "@/components/ui/Icon";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { PreviewTabs } from "@/components/landing/PreviewTabs";
@@ -135,6 +136,8 @@ const SECTION = "scroll-mt-20 px-4 py-20 sm:px-6 sm:py-24 lg:px-8";
 
 export default function HomePage() {
   useDocumentTitle(PAGE_TITLE, PAGE_DESCRIPTION);
+  // Visuel marketing figé : la page reste en thème clair, quel que soit le choix de l'utilisateur.
+  useForceLightTheme();
 
   return (
     <div className="landing min-h-full bg-white">

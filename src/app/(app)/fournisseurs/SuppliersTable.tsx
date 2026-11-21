@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useRouter } from "@/lib/navigation";
 import { TableContainer, Table, Thead, Th, Tr, Td } from "@/components/ui/Table";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Icon } from "@/components/ui/Icon";
+import { MenuItem, MenuSeparator, RowActions } from "@/components/ui/Dropdown";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/ToastProvider";
 import { SupplierFormModal, type SupplierRow } from "./SupplierFormModal";
@@ -10,8 +10,6 @@ import { sendJson } from "@/lib/mutation";
 
 type Row = SupplierRow & { _count: { achats: number } };
 
-const ICON_BUTTON =
-  "inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-slate-300";
 
 /**
  * Fournisseurs. Retirer un fournisseur ayant des achats (dettes comprises)
@@ -57,7 +55,9 @@ export function SuppliersTable({ suppliers, canDelete = false, showArchived = fa
               <Th>Téléphone</Th>
               <Th>Email</Th>
               <Th className="text-right">Achats</Th>
-              <Th className="text-right">Actions</Th>
+              <Th className="w-14 text-right">
+                <span className="sr-only">Actions</span>
+              </Th>
             </tr>
           </Thead>
           <tbody>
@@ -76,16 +76,19 @@ export function SuppliersTable({ suppliers, canDelete = false, showArchived = fa
                         </button>
                       )
                     ) : (
-                      <>
-                        <button type="button" onClick={() => setEditing(supplier)} aria-label="Modifier" className={ICON_BUTTON}>
-                          <Icon name="edit" className="h-4 w-4" />
-                        </button>
+                      <RowActions label={`Actions pour ${supplier.nom}`}>
+                        <MenuItem icon="edit" onSelect={() => setEditing(supplier)}>
+                          Modifier
+                        </MenuItem>
                         {canDelete && (
-                          <button type="button" onClick={() => setRemoving(supplier)} aria-label="Retirer" className={`${ICON_BUTTON} hover:bg-red-50 hover:text-red-600`}>
-                            <Icon name="trash" className="h-4 w-4" />
-                          </button>
+                          <>
+                            <MenuSeparator />
+                            <MenuItem icon="trash" tone="danger" onSelect={() => setRemoving(supplier)}>
+                              {supplier._count.achats > 0 ? "Archiver" : "Supprimer"}
+                            </MenuItem>
+                          </>
                         )}
-                      </>
+                      </RowActions>
                     )}
                   </div>
                 </Td>

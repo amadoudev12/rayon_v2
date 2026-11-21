@@ -57,7 +57,7 @@ export function HeldSalesPanel({
       </p>
       <ul className="flex flex-wrap gap-2">
         {sales.map((sale) => (
-          <li key={sale.id} className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm shadow-xs ring-1 ring-amber-200/70">
+          <li key={sale.id} className="flex items-center gap-2 rounded-lg bg-surface px-3 py-2 text-sm shadow-xs ring-1 ring-amber-200/70">
             <span>
               <span className="font-medium text-slate-900">{sale.libelle}</span>
               <span className="block text-xs text-slate-500">

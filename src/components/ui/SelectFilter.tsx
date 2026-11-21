@@ -28,7 +28,7 @@ export function SelectFilter({
       value={value}
       onChange={(event) => handleChange(event.target.value)}
       aria-label={placeholder}
-      className={`h-9 w-full cursor-pointer rounded-lg border bg-white pl-3 pr-9 text-sm shadow-xs transition-[border-color,box-shadow] duration-150 focus:border-brand-500 focus:outline-none focus:ring-3 focus:ring-brand-500/15 sm:w-auto ${
+      className={`h-9 w-full cursor-pointer rounded-lg border bg-surface pl-3 pr-9 text-sm shadow-xs transition-[border-color,box-shadow] duration-150 focus:border-brand-500 focus:outline-none focus:ring-3 focus:ring-brand-500/15 sm:w-auto ${
         value
           ? "border-brand-300 font-medium text-brand-700"
           : "border-slate-200 text-slate-700 hover:border-slate-300"

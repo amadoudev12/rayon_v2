@@ -39,7 +39,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={toast.id}
             role={toast.tone === "error" ? "alert" : "status"}
-            className="pointer-events-auto flex w-full animate-toast-in items-start gap-3 rounded-xl border border-slate-200/80 bg-white py-3 pl-3.5 pr-2 text-sm shadow-popover sm:w-auto sm:max-w-sm"
+            className="pointer-events-auto flex w-full animate-toast-in items-start gap-3 rounded-xl border border-slate-200/80 bg-surface py-3 pl-3.5 pr-2 text-sm shadow-popover sm:w-auto sm:max-w-sm"
           >
             <Icon name={TONE_STYLES[toast.tone].icon} className={`mt-px h-4 w-4 shrink-0 ${TONE_STYLES[toast.tone].color}`} />
             <p className="flex-1 font-medium text-slate-800">{toast.message}</p>

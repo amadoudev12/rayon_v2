@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useRouter } from "@/lib/navigation";
 import { TableContainer, Table, Thead, Th, Tr, Td } from "@/components/ui/Table";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Icon } from "@/components/ui/Icon";
+import { MenuItem, MenuSeparator, RowActions } from "@/components/ui/Dropdown";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/ToastProvider";
 import { CustomerFormModal, type CustomerRow } from "./CustomerFormModal";
@@ -10,8 +10,6 @@ import { sendJson } from "@/lib/mutation";
 
 type Row = CustomerRow & { _count: { ventes: number } };
 
-const ICON_BUTTON =
-  "inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-slate-300";
 
 /**
  * Clients. Retirer un client ayant des ventes (créances comprises) l'archive :
@@ -69,7 +67,11 @@ export function CustomersTable({
               <Th>Téléphone</Th>
               <Th>Email</Th>
               <Th className="text-right">Ventes</Th>
-              {showActions && <Th className="text-right">Actions</Th>}
+              {showActions && (
+                <Th className="w-14 text-right">
+                  <span className="sr-only">Actions</span>
+                </Th>
+              )}
             </tr>
           </Thead>
           <tbody>
@@ -87,18 +89,19 @@ export function CustomersTable({
                           Restaurer
                         </button>
                       ) : (
-                        <>
+                        <RowActions label={`Actions pour ${customer.nom}`}>
                           {canManage && (
-                            <button type="button" onClick={() => setEditing(customer)} aria-label="Modifier" className={ICON_BUTTON}>
-                              <Icon name="edit" className="h-4 w-4" />
-                            </button>
+                            <MenuItem icon="edit" onSelect={() => setEditing(customer)}>
+                              Modifier
+                            </MenuItem>
                           )}
+                          {canManage && canDelete && <MenuSeparator />}
                           {canDelete && (
-                            <button type="button" onClick={() => setRemoving(customer)} aria-label="Retirer" className={`${ICON_BUTTON} hover:bg-red-50 hover:text-red-600`}>
-                              <Icon name="trash" className="h-4 w-4" />
-                            </button>
+                            <MenuItem icon="trash" tone="danger" onSelect={() => setRemoving(customer)}>
+                              {customer._count.ventes > 0 ? "Archiver" : "Supprimer"}
+                            </MenuItem>
                           )}
-                        </>
+                        </RowActions>
                       )}
                     </div>
                   </Td>

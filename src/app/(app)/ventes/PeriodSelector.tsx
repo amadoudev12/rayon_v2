@@ -1,3 +1,4 @@
+import { SEGMENTED_ACTIVE, SEGMENTED_GROUP, SEGMENTED_IDLE, SEGMENTED_OPTION } from "@/components/ui/segmented";
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "@/lib/navigation";
 import { Button } from "@/components/ui/Button";
@@ -16,10 +17,10 @@ const OPTIONS: { key: PeriodKey; label: string }[] = [
   { key: "custom", label: "Personnalisée" },
 ];
 
-const GROUP = "inline-flex flex-wrap rounded-lg border border-slate-200 bg-white p-0.5 shadow-xs";
-const OPTION = "rounded-md px-2.5 py-1 text-[13px] font-medium transition-colors duration-150";
-const OPTION_ACTIVE = "bg-slate-900 text-white";
-const OPTION_IDLE = "text-slate-600 hover:bg-slate-100 hover:text-slate-900";
+const GROUP = SEGMENTED_GROUP;
+const OPTION = SEGMENTED_OPTION;
+const OPTION_ACTIVE = SEGMENTED_ACTIVE;
+const OPTION_IDLE = SEGMENTED_IDLE;
 
 /** « 23 oct. 2026 » ou « du 1 au 10 oct. 2026 » à partir des jours AAAA-MM-JJ. */
 export function periodLabel(period: SalesPeriod) {

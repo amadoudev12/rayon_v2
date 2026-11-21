@@ -35,10 +35,10 @@ function Stepper({ step }: { step: number }) {
             <div
               className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold transition-colors ${
                 done
-                  ? "bg-brand-600 text-white"
+                  ? "bg-primary text-white"
                   : current
-                    ? "bg-white text-brand-700 ring-2 ring-brand-600"
-                    : "bg-white text-slate-400 ring-1 ring-slate-200"
+                    ? "bg-surface text-brand-700 ring-2 ring-brand-600"
+                    : "bg-surface text-slate-400 ring-1 ring-slate-200"
               }`}
             >
               {done ? <Icon name="check" className="h-3.5 w-3.5" /> : index + 1}
@@ -51,7 +51,7 @@ function Stepper({ step }: { step: number }) {
               {label}
             </span>
             {index < STEPS.length - 1 && (
-              <div className={`h-px flex-1 transition-colors ${done ? "bg-brand-600" : "bg-slate-200"}`} />
+              <div className={`h-px flex-1 transition-colors ${done ? "bg-primary" : "bg-slate-200"}`} />
             )}
           </li>
         );

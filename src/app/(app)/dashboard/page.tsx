@@ -118,7 +118,7 @@ export default function DashboardPage() {
                 <span className="flex items-center gap-2.5 text-sm text-slate-700">
                   <span
                     className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                      task.done ? "bg-emerald-500 text-white" : "bg-white ring-1 ring-slate-300"
+                      task.done ? "bg-emerald-500 text-white" : "bg-surface ring-1 ring-slate-300"
                     }`}
                   >
                     {task.done && <Icon name="check" className="h-3 w-3" />}
@@ -137,8 +137,10 @@ export default function DashboardPage() {
       )}
 
       {/* Résultat du mois : du chiffre d'affaires jusqu'au bénéfice net. */}
+      <SectionTitle>Résultat du mois</SectionTitle>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard
+          emphasis
           label="Chiffre d'affaires du mois"
           icon="chart"
           value={formatMoney(stats.revenue, currency)}
@@ -158,6 +160,7 @@ export default function DashboardPage() {
           }
         />
         <StatCard
+          emphasis
           label="Marge brute"
           icon="trendingUp"
           value={stats.grossMargin === null ? "—" : formatMoney(stats.grossMargin, currency)}
@@ -169,6 +172,7 @@ export default function DashboardPage() {
           }
         />
         <StatCard
+          emphasis
           label="Dépenses du mois"
           icon="wallet"
           value={stats.expensesTotal === null ? "—" : formatMoney(stats.expensesTotal, currency)}
@@ -180,6 +184,7 @@ export default function DashboardPage() {
           }
         />
         <StatCard
+          emphasis
           label="Bénéfice net"
           icon="coins"
           value={stats.netProfit === null ? "—" : formatMoney(stats.netProfit, currency)}
@@ -193,7 +198,8 @@ export default function DashboardPage() {
       </div>
 
       {/* Activité : volume de ventes et état du stock. */}
-      <div className="mt-3 grid grid-cols-2 gap-3 sm:mt-4 sm:gap-4 xl:grid-cols-4">
+      <SectionTitle className="mt-8">Activité et stock</SectionTitle>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         <StatCard
           label="CA aujourd'hui"
           icon="calendar"
@@ -234,7 +240,7 @@ export default function DashboardPage() {
         />
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader
             title="Chiffre d'affaires — 7 derniers jours"
@@ -283,7 +289,7 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
         <Card>
           <CardHeader title="Meilleures ventes du mois" description="Classées par quantité vendue" />
           {stats.topProducts.length === 0 ? (
@@ -367,4 +373,8 @@ export default function DashboardPage() {
       </div>
     </div>
   );
+}
+
+function SectionTitle({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <h2 className={`mb-3 text-[13px] font-semibold uppercase tracking-[0.06em] text-slate-500 ${className}`}>{children}</h2>;
 }

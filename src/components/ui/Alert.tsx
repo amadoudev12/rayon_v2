@@ -21,9 +21,9 @@ export function Alert({
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={`flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-sm ${style.box} ${className}`}
+      className={`flex animate-fade-in items-start gap-2.5 rounded-lg border px-3.5 py-3 text-sm leading-relaxed ${style.box} ${className}`}
     >
-      <Icon name={style.icon} className={`mt-px h-4 w-4 shrink-0 ${style.iconColor}`} />
+      <Icon name={style.icon} className={`mt-0.5 h-4 w-4 shrink-0 ${style.iconColor}`} strokeWidth={2} />
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );

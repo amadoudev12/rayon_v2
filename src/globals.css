@@ -1,21 +1,68 @@
 @import "tailwindcss";
 
-@theme {
-  /* Couleur de marque : un indigo sobre, utilisé avec parcimonie (actions
-     principales, éléments actifs, focus). */
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-300: #a5b4fc;
-  --color-brand-400: #818cf8;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-brand-800: #3730a3;
-  --color-brand-900: #312e81;
+/*
+ * ============================================================================
+ *  Design tokens de Rayon
+ * ============================================================================
+ *
+ *  - `brand`   : bleu professionnel (actions principales, éléments actifs).
+ *  - `slate`   : gamme NEUTRE de l'application (textes, bordures, fonds
+ *                secondaires). Elle est redéfinie en thème sombre : un
+ *                composant écrit avec `text-slate-900` ou `border-slate-200`
+ *                s'adapte donc tout seul au thème actif.
+ *  - `surface` : fond des cartes, modales, menus, champs.
+ *  - `canvas`  : fond de l'application, derrière les cartes.
+ *  - `primary` : fond des boutons principaux (distinct de `brand-600`, qui
+ *                sert aussi aux textes et doit rester lisible en sombre).
+ *  - `sidebar-*` : barre latérale bleu nuit, identique dans les deux thèmes.
+ *  - `emerald`, `red`, `amber` : réservés aux états (succès, erreur, alerte).
+ *
+ *  Le thème est porté par l'attribut `data-theme` de <html> (« light » ou
+ *  « dark »), posé avant le premier affichage par le script de index.html.
+ */
 
-  /* Fond de l'application, légèrement plus sombre que les cartes blanches. */
-  --color-canvas: #f7f8fa;
+/* `dark:` cible le thème sombre choisi dans l'application (et non le seul réglage système). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-brand-50: #eff5ff;
+  --color-brand-100: #dce8fe;
+  --color-brand-200: #c0d6fd;
+  --color-brand-300: #94b9fb;
+  --color-brand-400: #6193f7;
+  --color-brand-500: #3c6ff1;
+  --color-brand-600: #2556e4;
+  --color-brand-700: #1d44c9;
+  --color-brand-800: #1e3aa2;
+  --color-brand-900: #1e3580;
+  --color-brand-950: #16224d;
+
+  --color-canvas: #f5f7fa;
+  --color-surface: #ffffff;
+  /* Fond voilé derrière les modales et le menu mobile. */
+  --color-overlay: rgb(9 15 30 / 0.45);
+
+  --color-primary: #2556e4;
+  --color-primary-hover: #1d44c9;
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+
+  /* Contraste inversé (pastille « super admin », éléments sélectionnés foncés). */
+  --color-inverse: #0f1b33;
+  --color-inverse-fg: #ffffff;
+
+  --color-tooltip: #0f1b33;
+  --color-tooltip-fg: #ffffff;
+
+  /* Barre latérale bleu nuit. */
+  --color-sidebar: #0d1b36;
+  --color-sidebar-border: rgb(255 255 255 / 0.07);
+  --color-sidebar-hover: rgb(255 255 255 / 0.06);
+  --color-sidebar-active: rgb(255 255 255 / 0.1);
+  --color-sidebar-fg: #eef2fa;
+  --color-sidebar-muted: #98a5c0;
+  --color-sidebar-subtle: #61708f;
+  --color-sidebar-accent: #6f9dff;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
@@ -84,6 +131,113 @@
     color-scheme: light;
     /* Police Inter auto-hébergée, chargée dans main.tsx. */
     --font-inter: "Inter Variable";
+
+    /* Couleurs des graphiques (recharts lit ces variables via `var(...)`). */
+    --chart-primary: var(--color-brand-600);
+    --chart-secondary: #cbd5e1;
+    --chart-grid: #eef1f5;
+    --chart-axis: #94a3b8;
+    --chart-cursor: #cbd5e1;
+    --chart-cursor-fill: #f5f7fa;
+
+    --scrollbar-thumb: #cbd5e1;
+  }
+
+  /* ---------------------------------------------------------------------
+   *  Thème sombre : anthracite profond (jamais de noir absolu), cartes un
+   *  ton au-dessus, textes blanc cassé, couleurs d'état adoucies.
+   * ------------------------------------------------------------------- */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-canvas: #111418;
+    --color-surface: #181c22;
+    --color-overlay: rgb(0 0 0 / 0.6);
+
+    --color-slate-50: #1d2229;
+    --color-slate-100: #242a32;
+    --color-slate-200: #2e353e;
+    --color-slate-300: #3e4651;
+    --color-slate-400: #6a7482;
+    --color-slate-500: #8c96a4;
+    --color-slate-600: #a7b0bc;
+    --color-slate-700: #c4cbd4;
+    --color-slate-800: #dde2e8;
+    --color-slate-900: #edf0f4;
+    --color-slate-950: #f6f7f9;
+
+    /* Teintes claires (fonds de badges, alertes) → voiles colorés ;
+       teintes foncées (textes sur ces fonds) → tons clairs lisibles. */
+    --color-brand-50: rgb(80 130 250 / 0.12);
+    --color-brand-100: rgb(80 130 250 / 0.18);
+    --color-brand-200: rgb(80 130 250 / 0.3);
+    --color-brand-300: rgb(110 155 252 / 0.55);
+    --color-brand-400: #78a3fb;
+    --color-brand-500: #5a8bf8;
+    --color-brand-600: #6f9bfa;
+    --color-brand-700: #8fb2fc;
+    --color-brand-800: #b0c9fd;
+    --color-brand-900: #d0defe;
+    --color-brand-950: #e6eeff;
+
+    --color-red-50: rgb(239 68 68 / 0.12);
+    --color-red-100: rgb(239 68 68 / 0.18);
+    --color-red-200: rgb(239 68 68 / 0.3);
+    --color-red-300: rgb(239 68 68 / 0.5);
+    --color-red-400: #f87171;
+    --color-red-500: #f06666;
+    --color-red-600: #f68080;
+    --color-red-700: #fca5a5;
+    --color-red-800: #fecaca;
+    --color-red-900: #fee2e2;
+
+    --color-emerald-50: rgb(16 185 129 / 0.12);
+    --color-emerald-100: rgb(16 185 129 / 0.18);
+    --color-emerald-200: rgb(16 185 129 / 0.3);
+    --color-emerald-300: rgb(16 185 129 / 0.5);
+    --color-emerald-400: #34d399;
+    --color-emerald-500: #19b886;
+    --color-emerald-600: #3ccf9b;
+    --color-emerald-700: #6ee7b7;
+    --color-emerald-800: #a7f3d0;
+    --color-emerald-900: #d1fae5;
+
+    --color-amber-50: rgb(245 158 11 / 0.12);
+    --color-amber-100: rgb(245 158 11 / 0.18);
+    --color-amber-200: rgb(245 158 11 / 0.3);
+    --color-amber-300: rgb(245 158 11 / 0.5);
+    --color-amber-400: #fbbf24;
+    --color-amber-500: #f0a020;
+    --color-amber-600: #f5b43c;
+    --color-amber-700: #fcd34d;
+    --color-amber-800: #fde68a;
+    --color-amber-900: #fef3c7;
+
+    --color-primary: #3166ee;
+    --color-primary-hover: #4677f2;
+    --color-danger: #d93636;
+    --color-danger-hover: #e44c4c;
+
+    --color-inverse: #e3e8f0;
+    --color-inverse-fg: #111418;
+
+    --color-tooltip: #353d48;
+    --color-tooltip-fg: #f6f7f9;
+
+    --color-sidebar: #0b1529;
+    --color-sidebar-border: rgb(255 255 255 / 0.06);
+
+    --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+    --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.3), 0 0 0 1px rgb(255 255 255 / 0.015);
+    --shadow-popover: 0 16px 40px -12px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.04);
+
+    --chart-secondary: #3e4651;
+    --chart-grid: #252b33;
+    --chart-axis: #6a7482;
+    --chart-cursor: #3e4651;
+    --chart-cursor-fill: #1d2229;
+
+    --scrollbar-thumb: #3e4651;
   }
 
   html,
@@ -98,6 +252,19 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Changement de thème : les couleurs basculent en douceur, sans animer la mise en page. */
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 120ms ease,
+      fill 180ms ease,
+      stroke 180ms ease !important;
+  }
+
   * {
     border-color: var(--color-slate-200);
   }
@@ -105,6 +272,11 @@
   ::selection {
     background-color: var(--color-brand-100);
     color: var(--color-brand-900);
+  }
+
+  /* Focus clavier visible et cohérent sur les éléments qui n'ont pas leur propre anneau. */
+  :focus-visible {
+    outline-color: var(--color-brand-500);
   }
 
   /* Listes déroulantes natives : même apparence sur tous les navigateurs,
@@ -116,6 +288,12 @@
     background-position: right 0.6rem center;
     background-repeat: no-repeat;
     background-size: 1rem;
+  }
+
+  /* Options des listes natives : lisibles dans les deux thèmes. */
+  option {
+    background-color: var(--color-surface);
+    color: var(--color-slate-900);
   }
 
   /* Retire les flèches des champs numériques : plus propre, la saisie
@@ -147,7 +325,7 @@
 /* Barres de défilement fines et discrètes (tableaux, barre latérale). */
 .scrollbar-thin {
   scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
 .scrollbar-thin::-webkit-scrollbar {
@@ -156,8 +334,14 @@
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background-color: #cbd5e1;
+  background-color: var(--scrollbar-thumb);
   border-radius: 9999px;
+}
+
+/* Barre de défilement de la barre latérale bleu nuit. */
+.scrollbar-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.12) transparent;
 }
 
 /* Page d'accueil : défilement doux vers les ancres, uniquement sur cette page. */
@@ -187,6 +371,72 @@ html:has(.landing) {
       animation-timeline: view();
       animation-range: entry 0% entry 40%;
     }
+  }
+}
+
+/* Tableaux sur mobile : chaque ligne devient une carte lisible, sans défilement
+   horizontal. La première cellule sert de titre ; les suivantes affichent le nom
+   de leur colonne (attribut `data-label` posé par le composant Table). */
+@media (max-width: 639.98px) {
+  table.table-stack {
+    min-width: 0;
+  }
+  table.table-stack thead {
+    display: none;
+  }
+  table.table-stack tbody,
+  table.table-stack tr,
+  table.table-stack td {
+    display: block;
+  }
+  table.table-stack tr {
+    position: relative;
+    padding: 0.875rem 1rem;
+  }
+  table.table-stack td {
+    min-height: 1.75rem;
+    padding: 0.25rem 0;
+    text-align: right;
+    white-space: normal;
+  }
+  table.table-stack td::after {
+    content: "";
+    display: table;
+    clear: both;
+  }
+  table.table-stack td::before {
+    content: attr(data-label);
+    float: left;
+    margin-right: 1rem;
+    padding-top: 0.1rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-slate-500);
+    text-align: left;
+  }
+  table.table-stack td:first-child {
+    padding-bottom: 0.375rem;
+    text-align: left;
+    font-size: 0.9375rem;
+  }
+  table.table-stack td:first-child::before,
+  table.table-stack td[data-label=""]::before,
+  table.table-stack td[data-label="Actions"]::before {
+    content: none;
+  }
+  /* Actions de la ligne : en haut à droite de la carte, à côté du titre. */
+  table.table-stack td[data-label="Actions"] {
+    position: absolute;
+    top: 0.625rem;
+    right: 0.75rem;
+    min-height: 0;
+    padding: 0;
+  }
+  table.table-stack tr:has(td[data-label="Actions"]) td:first-child {
+    padding-right: 2.75rem;
+  }
+  table.table-stack td:empty {
+    display: none;
   }
 }
 

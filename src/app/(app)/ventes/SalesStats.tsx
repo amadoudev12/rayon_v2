@@ -106,7 +106,7 @@ export function SalesStats({ stats, currency }: { stats: SalesStatsData; currenc
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-xl bg-white p-4 shadow-card ring-1 ring-slate-900/5">
+        <section className="rounded-xl bg-surface p-4 shadow-card ring-1 ring-slate-900/5">
           <h3 className="mb-2 text-sm font-semibold text-slate-900">Caisse de la période</h3>
           <dl className="text-sm">
             {tenders.length === 0 && <p className="text-slate-500">Aucun mouvement d'argent sur la période.</p>}
@@ -126,7 +126,7 @@ export function SalesStats({ stats, currency }: { stats: SalesStatsData; currenc
         </section>
 
         {showFinance && (
-          <section className="rounded-xl bg-white p-4 shadow-card ring-1 ring-slate-900/5">
+          <section className="rounded-xl bg-surface p-4 shadow-card ring-1 ring-slate-900/5">
             <h3 className="mb-2 text-sm font-semibold text-slate-900">Résultat de la période</h3>
             <dl className="text-sm">
               <Row label="Chiffre d'affaires net" value={money(stats.revenue)} />
