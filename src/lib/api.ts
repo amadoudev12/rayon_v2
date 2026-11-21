@@ -21,10 +21,13 @@ export function apiFetch(path: string, init?: RequestInit): Promise<Response> {
 /** Erreur de chargement d'une page, avec le code HTTP renvoyé par le backend. */
 export class PageLoadError extends Error {
   readonly status: number;
+  /** Code stable renvoyé par le backend (ex : PLAN_FEATURE_REQUIRED). */
+  readonly code?: string;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, code?: string) {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -55,12 +58,12 @@ export function followRedirect(destination: string): Response | Promise<never> {
 export async function loadPage<T>(path: string, request?: Request): Promise<T> {
   const search = request ? new URL(request.url).search : "";
   const response = await apiFetch(`/api/pages${path}${search}`, { signal: request?.signal });
-  const body = (await response.json().catch(() => null)) as { data?: T; message?: string; redirect?: string } | null;
+  const body = (await response.json().catch(() => null)) as { data?: T; message?: string; redirect?: string; code?: string } | null;
 
   if (body?.redirect) throw await followRedirect(body.redirect);
   if (response.status === 404) throw new Response(null, { status: 404, statusText: "Not Found" });
   if (!response.ok || !body) {
-    throw new PageLoadError(response.status, body?.message ?? "Une erreur est survenue.");
+    throw new PageLoadError(response.status, body?.message ?? "Une erreur est survenue.", body?.code);
   }
   return body.data as T;
 }

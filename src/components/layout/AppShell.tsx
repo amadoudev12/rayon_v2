@@ -12,6 +12,8 @@ import { apiFetch } from "@/lib/api";
 import { userStorageKey } from "@/lib/theme";
 import { ShellLayout, HeaderDivider } from "./ShellLayout";
 import { ThemeMenu, UserMenu } from "./HeaderMenus";
+import { NotificationsMenu } from "./NotificationsMenu";
+import { planLabel, type EntitlementsSummary } from "@/lib/subscription";
 import { findActiveHref } from "./Sidebar";
 
 type Store = { id: number; nom: string };
@@ -23,6 +25,8 @@ export function AppShell({
   role,
   stores,
   activeStoreId,
+  entitlements,
+  unreadNotifications = 0,
 }: {
   children: React.ReactNode;
   user: { prenom: string; nom: string; email: string | null; telephone: string | null };
@@ -31,6 +35,9 @@ export function AppShell({
   stores: Store[];
   /** Null quand le membre est limité à une seule boutique (pas de sélecteur). */
   activeStoreId: number | null;
+  /** Forfait et fonctionnalités non incluses (information ; le serveur contrôle). */
+  entitlements?: EntitlementsSummary | null;
+  unreadNotifications?: number;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -62,9 +69,16 @@ export function AppShell({
     setSwitchingStore(false);
   }
 
+  // Rubrique hors forfait : visible (données consultables), avec le forfait requis.
+  const lockedPlan = new Map((entitlements?.locked ?? []).map((item) => [item.key, item.requiredPlan]));
   const sections = NAV_SECTIONS.map((section) => ({
     title: section,
-    items: visibleNav.filter((item) => item.section === section),
+    items: visibleNav
+      .filter((item) => item.section === section)
+      .map((item) => {
+        const required = item.feature ? lockedPlan.get(item.feature) : undefined;
+        return { href: item.href, label: item.label, icon: item.icon, hint: required ? planLabel(required) : undefined };
+      }),
   })).filter((section) => section.items.length > 0);
 
   return (
@@ -99,6 +113,7 @@ export function AppShell({
               </select>
             </div>
           )}
+          <NotificationsMenu initialUnread={unreadNotifications} />
           <ThemeMenu />
           <HeaderDivider />
           <UserMenu
@@ -110,6 +125,9 @@ export function AppShell({
               </span>
             }
           >
+            <MenuItem href="/abonnement" icon="crown">
+              Abonnement
+            </MenuItem>
             <MenuItem href="/changer-mot-de-passe" icon="lock">
               Mot de passe et appareils
             </MenuItem>

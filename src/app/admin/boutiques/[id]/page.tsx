@@ -12,6 +12,8 @@ import { ActivityList, OrganizationStatusBadge } from "@/components/admin/parts"
 import { OrganizationStatusButton } from "@/components/admin/StatusActions";
 import { formatDate, formatDateTime, formatRelative, initials } from "@/lib/format";
 import { userContact } from "@/lib/auth/identifier";
+import { SubscriptionAdminPanel } from "@/components/admin/SubscriptionAdminPanel";
+import type { OrganizationBilling } from "@/lib/admin-billing";
 
 type MemberUser = {
   id: number;
@@ -41,6 +43,8 @@ type OrganizationDetails = {
   stores: { id: number; nom: string; adresse: string | null; telephone: string | null; parDefaut: boolean; members: number }[];
   members: { id: number; role: Role; storeName: string | null; user: MemberUser }[];
   activity: ActivityEventJson[];
+  /** Abonnement, paiements, reçus, historique et interventions (administration centrale). */
+  billing: OrganizationBilling | null;
 };
 
 /** Identifiant invalide ou boutique inconnue : le backend répond 404, la page « introuvable » s'affiche. */
@@ -156,6 +160,8 @@ export default function AdminOrganizationPage() {
           )}
         </Card>
       </div>
+
+      {organization.billing && <SubscriptionAdminPanel organizationId={organization.id} billing={organization.billing} />}
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>

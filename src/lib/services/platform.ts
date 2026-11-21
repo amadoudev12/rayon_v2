@@ -26,7 +26,7 @@ export const RANGE_LABELS: Record<PlatformRange, string> = {
 export type OrganizationStatus = "active" | "inactive" | "suspended";
 
 export type PlatformAlert = {
-  key: "inactive" | "neverUsed" | "suspended" | "onboarding";
+  key: "inactive" | "neverUsed" | "suspended" | "onboarding" | "paymentsToConfirm" | "paymentsToReview";
   tone: "warning" | "danger" | "neutral";
   count: number;
   title: string;

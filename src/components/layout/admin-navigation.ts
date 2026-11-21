@@ -6,7 +6,7 @@ export type AdminNavItem = {
   section: (typeof ADMIN_NAV_SECTIONS)[number];
 };
 
-export const ADMIN_NAV_SECTIONS = ["Général", "Plateforme", "Analytics", "Compte"] as const;
+export const ADMIN_NAV_SECTIONS = ["Général", "Plateforme", "Abonnements", "Analytics", "Compte"] as const;
 
 /** Navigation de l'espace super administrateur : uniquement des pages qui existent. */
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
@@ -14,6 +14,9 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { href: "/admin/boutiques", label: "Boutiques", icon: "store", section: "Plateforme" },
   { href: "/admin/utilisateurs", label: "Utilisateurs", icon: "users", section: "Plateforme" },
   { href: "/admin/activite", label: "Activité", icon: "activity", section: "Plateforme" },
+  { href: "/admin/abonnements", label: "Abonnements", icon: "crown", section: "Abonnements" },
+  { href: "/admin/paiements", label: "Paiements", icon: "creditCard", section: "Abonnements" },
+  { href: "/admin/journal", label: "Journal d'audit", icon: "shield", section: "Abonnements" },
   { href: "/admin/statistiques", label: "Statistiques", icon: "chart", section: "Analytics" },
   { href: "/admin/profil", label: "Mon profil", icon: "userCircle", section: "Compte" },
 ];

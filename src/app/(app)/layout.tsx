@@ -4,9 +4,13 @@ import { loadPage } from "@/lib/api";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageOutlet } from "@/components/layout/PageOutlet";
 import AppLoading from "./loading";
-import { SubscriptionBanner, type SubscriptionAccess } from "@/components/ui/SubscriptionBanner";
+import { SubscriptionBanner } from "@/components/ui/SubscriptionBanner";
+import type { SubscriptionAccess } from "@/lib/subscription";
 
-type AppShellData = Omit<ComponentProps<typeof AppShell>, "children"> & { subscription?: SubscriptionAccess | null };
+type AppShellData = Omit<ComponentProps<typeof AppShell>, "children"> & {
+  subscription?: SubscriptionAccess | null;
+  canManageSubscription?: boolean;
+};
 
 /** Compte, organisation et boutiques du cadre : relus en base par le backend à chaque chargement. */
 export function loader() {
@@ -14,11 +18,20 @@ export function loader() {
 }
 
 export default function AppLayout() {
-  const { user, organization, role, stores, activeStoreId, subscription } = useLoaderData<AppShellData>();
+  const { user, organization, role, stores, activeStoreId, subscription, entitlements, unreadNotifications, canManageSubscription } =
+    useLoaderData<AppShellData>();
 
   return (
-    <AppShell user={user} organization={organization} role={role} stores={stores} activeStoreId={activeStoreId}>
-      <SubscriptionBanner access={subscription} />
+    <AppShell
+      user={user}
+      organization={organization}
+      role={role}
+      stores={stores}
+      activeStoreId={activeStoreId}
+      entitlements={entitlements}
+      unreadNotifications={unreadNotifications}
+    >
+      <SubscriptionBanner access={subscription} canManage={canManageSubscription ?? false} />
       <PageOutlet fallback={<AppLoading />} />
     </AppShell>
   );

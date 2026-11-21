@@ -30,6 +30,7 @@ import CustomersPage, { loader as customersLoader } from "@/app/(app)/clients/pa
 import SuppliersPage, { loader as suppliersLoader } from "@/app/(app)/fournisseurs/page";
 import ExpensesPage, { loader as expensesLoader } from "@/app/(app)/depenses/page";
 import SettingsPage, { loader as settingsLoader } from "@/app/(app)/parametres/page";
+import SubscriptionPage, { loader as subscriptionLoader } from "@/app/(app)/abonnement/page";
 import AdminLayout, { loader as adminShellLoader } from "@/app/admin/layout";
 import AdminError from "@/app/admin/error";
 import AdminDashboardPage, { loader as adminDashboardLoader } from "@/app/admin/page";
@@ -39,6 +40,9 @@ import AdminUsersPage, { loader as adminUsersLoader } from "@/app/admin/utilisat
 import AdminAnalyticsPage, { loader as adminAnalyticsLoader } from "@/app/admin/statistiques/page";
 import AdminActivityPage, { loader as adminActivityLoader } from "@/app/admin/activite/page";
 import AdminProfilePage, { loader as adminProfileLoader } from "@/app/admin/profil/page";
+import AdminSubscriptionsPage, { loader as adminSubscriptionsLoader } from "@/app/admin/abonnements/page";
+import AdminPaymentsPage, { loader as adminPaymentsLoader } from "@/app/admin/paiements/page";
+import AdminAuditPage, { loader as adminAuditLoader } from "@/app/admin/journal/page";
 
 /**
  * Le cadre (application ou administration) n'est pas rechargé quand seule la
@@ -102,6 +106,7 @@ export const router = createBrowserRouter([
               { path: "fournisseurs", loader: suppliersLoader, element: <SuppliersPage /> },
               { path: "depenses", loader: expensesLoader, element: <ExpensesPage /> },
               { path: "parametres", loader: settingsLoader, element: <SettingsPage /> },
+              { path: "abonnement", loader: subscriptionLoader, element: <SubscriptionPage /> },
             ],
           },
         ],
@@ -124,6 +129,9 @@ export const router = createBrowserRouter([
               { path: "statistiques", loader: adminAnalyticsLoader, element: <AdminAnalyticsPage /> },
               { path: "activite", loader: adminActivityLoader, element: <AdminActivityPage /> },
               { path: "profil", loader: adminProfileLoader, element: <AdminProfilePage /> },
+              { path: "abonnements", loader: adminSubscriptionsLoader, element: <AdminSubscriptionsPage /> },
+              { path: "paiements", loader: adminPaymentsLoader, element: <AdminPaymentsPage /> },
+              { path: "journal", loader: adminAuditLoader, element: <AdminAuditPage /> },
             ],
           },
         ],

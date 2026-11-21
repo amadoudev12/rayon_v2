@@ -3,7 +3,13 @@ import { Icon } from "@/components/ui/Icon";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { BrandMark } from "./BrandMark";
 
-export type SidebarItem = { href: string; label: string; icon: string };
+export type SidebarItem = {
+  href: string;
+  label: string;
+  icon: string;
+  /** Mention discrète à droite de l'intitulé (ex : forfait requis). */
+  hint?: string;
+};
 export type SidebarSection = { title: string; items: SidebarItem[] };
 export type SidebarAction = { label: string; icon: string; onClick: () => void };
 
@@ -111,7 +117,7 @@ export function Sidebar({
                 const active = item.href === activeHref;
                 return (
                   <li key={item.href}>
-                    <Tooltip label={collapsed && item.label} side="right">
+                    <Tooltip label={collapsed && (item.hint ? `${item.label} (${item.hint})` : item.label)} side="right">
                       <Link
                         href={item.href}
                         onClick={onNavigate}
@@ -130,6 +136,12 @@ export function Sidebar({
                           }`}
                         />
                         {label(item.label)}
+                        {item.hint && !collapsed && (
+                          <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-sidebar-subtle ring-1 ring-inset ring-sidebar-border">
+                            <Icon name="lock" className="h-2.5 w-2.5" />
+                            {item.hint}
+                          </span>
+                        )}
                       </Link>
                     </Tooltip>
                   </li>
