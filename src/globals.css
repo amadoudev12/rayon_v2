@@ -14,7 +14,9 @@
  *  - `canvas`  : fond de l'application, derrière les cartes.
  *  - `primary` : fond des boutons principaux (distinct de `brand-600`, qui
  *                sert aussi aux textes et doit rester lisible en sombre).
- *  - `sidebar-*` : barre latérale bleu nuit, identique dans les deux thèmes.
+ *  - `sidebar-*` : barre latérale, blanche en thème clair (comme les cartes),
+ *                bleu nuit en thème sombre. `.sidebar-navy` garde le bleu nuit
+ *                dans les deux thèmes (panneau de la page de connexion).
  *  - `emerald`, `red`, `amber` : réservés aux états (succès, erreur, alerte).
  *
  *  Le thème est porté par l'attribut `data-theme` de <html> (« light » ou
@@ -54,15 +56,18 @@
   --color-tooltip: #0f1b33;
   --color-tooltip-fg: #ffffff;
 
-  /* Barre latérale bleu nuit. */
-  --color-sidebar: #0d1b36;
-  --color-sidebar-border: rgb(255 255 255 / 0.07);
-  --color-sidebar-hover: rgb(255 255 255 / 0.06);
-  --color-sidebar-active: rgb(255 255 255 / 0.1);
-  --color-sidebar-fg: #eef2fa;
-  --color-sidebar-muted: #98a5c0;
-  --color-sidebar-subtle: #61708f;
-  --color-sidebar-accent: #6f9dff;
+  /* Barre latérale : blanche en thème clair, comme les surfaces. */
+  --color-sidebar: #ffffff;
+  --color-sidebar-border: #e5e9f0;
+  --color-sidebar-hover: #f2f5f9;
+  --color-sidebar-active: #eef3fe;
+  --color-sidebar-fg: #1e293b;
+  /* Titre et rubrique active. */
+  --color-sidebar-strong: #0f172a;
+  --color-sidebar-muted: #5b6678;
+  --color-sidebar-subtle: #8a94a6;
+  --color-sidebar-accent: #2556e4;
+  --color-sidebar-scrollbar: #d5dbe4;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
@@ -224,8 +229,17 @@
     --color-tooltip: #353d48;
     --color-tooltip-fg: #f6f7f9;
 
+    /* Barre latérale bleu nuit en thème sombre. */
     --color-sidebar: #0b1529;
     --color-sidebar-border: rgb(255 255 255 / 0.06);
+    --color-sidebar-hover: rgb(255 255 255 / 0.06);
+    --color-sidebar-active: rgb(255 255 255 / 0.1);
+    --color-sidebar-fg: #eef2fa;
+    --color-sidebar-strong: #ffffff;
+    --color-sidebar-muted: #98a5c0;
+    --color-sidebar-subtle: #61708f;
+    --color-sidebar-accent: #6f9dff;
+    --color-sidebar-scrollbar: rgb(255 255 255 / 0.12);
 
     --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.3);
     --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.3), 0 0 0 1px rgb(255 255 255 / 0.015);
@@ -338,10 +352,28 @@
   border-radius: 9999px;
 }
 
-/* Barre de défilement de la barre latérale bleu nuit. */
+/* Barre de défilement de la barre latérale (suit le thème). */
 .scrollbar-sidebar {
   scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.12) transparent;
+  scrollbar-color: var(--color-sidebar-scrollbar) transparent;
+}
+
+/* Panneau bleu nuit dans les deux thèmes (page de connexion) : mêmes jetons
+   `sidebar-*`, redéfinis localement. */
+.sidebar-navy {
+  --color-sidebar: #0d1b36;
+  --color-sidebar-border: rgb(255 255 255 / 0.07);
+  --color-sidebar-hover: rgb(255 255 255 / 0.06);
+  --color-sidebar-active: rgb(255 255 255 / 0.1);
+  --color-sidebar-fg: #eef2fa;
+  --color-sidebar-strong: #ffffff;
+  --color-sidebar-muted: #98a5c0;
+  --color-sidebar-subtle: #61708f;
+  --color-sidebar-accent: #6f9dff;
+}
+[data-theme="dark"] .sidebar-navy {
+  --color-sidebar: #0b1529;
+  --color-sidebar-border: rgb(255 255 255 / 0.06);
 }
 
 /* Page d'accueil : défilement doux vers les ancres, uniquement sur cette page. */

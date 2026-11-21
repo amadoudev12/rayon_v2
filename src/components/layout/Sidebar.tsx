@@ -56,14 +56,14 @@ export function Sidebar({
   );
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden bg-sidebar text-sidebar-fg">
+    <div className="flex h-full w-full flex-col overflow-hidden border-r border-sidebar-border bg-sidebar text-sidebar-fg">
       {/* Logo */}
       <div className="flex h-16 shrink-0 items-center gap-3 border-b border-sidebar-border px-[17px]">
         <Link href={sections[0]?.items[0]?.href ?? "/"} onClick={onNavigate} aria-label="Rayon — accueil" className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-accent">
           <BrandMark />
         </Link>
         <div className={`min-w-0 flex-1 transition-opacity duration-200 ${collapsed ? "opacity-0" : "opacity-100"}`}>
-          <p className="truncate text-[15px] font-semibold leading-tight tracking-tight text-white">Rayon</p>
+          <p className="truncate text-[15px] font-semibold leading-tight tracking-tight text-sidebar-strong">Rayon</p>
           <p className="truncate text-xs leading-tight text-sidebar-muted">{subtitle}</p>
         </div>
         {onClose && (
@@ -71,7 +71,7 @@ export function Sidebar({
             type="button"
             onClick={onClose}
             aria-label="Fermer le menu"
-            className="-mr-1.5 rounded-lg p-1.5 text-sidebar-muted transition-colors hover:bg-sidebar-hover hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-accent"
+            className="-mr-1.5 rounded-lg p-1.5 text-sidebar-muted transition-colors hover:bg-sidebar-hover hover:text-sidebar-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-accent"
           >
             <Icon name="x" className="h-4.5 w-4.5" />
           </button>
@@ -125,7 +125,7 @@ export function Sidebar({
                         aria-label={collapsed ? item.label : undefined}
                         className={`group relative flex h-8.5 items-center gap-3 overflow-hidden rounded-lg px-3 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-accent ${
                           active
-                            ? "bg-sidebar-active text-white before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full before:bg-sidebar-accent"
+                            ? "bg-sidebar-active text-sidebar-strong before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full before:bg-sidebar-accent"
                             : "text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-fg"
                         }`}
                       >
