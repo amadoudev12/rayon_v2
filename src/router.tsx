@@ -4,6 +4,9 @@ import RootLayout, { RootError } from "@/app/root";
 import NotFound from "@/app/not-found";
 import HomePage from "@/app/page";
 import DemoPage from "@/app/demo/page";
+import { LegalDocumentPage } from "@/app/juridique/LegalDocumentPage";
+import LegalAcceptancePage, { loader as legalAcceptanceLoader } from "@/app/acceptation-conditions/page";
+import LegalInformationPage, { loader as legalInformationLoader } from "@/app/informations-juridiques/page";
 import AuthLayout from "@/app/(auth)/layout";
 import LoginPage from "@/app/(auth)/login/page";
 import RegisterPage from "@/app/(auth)/register/page";
@@ -65,6 +68,10 @@ export const router = createBrowserRouter([
       { path: "/", loader: ({ request }) => redirectIfSignedIn(request), element: <HomePage /> },
       // Démonstration animée : visible par tous, connecté ou non.
       { path: "demo", element: <DemoPage /> },
+      // Documents juridiques : publics, lisibles aussi avant d'avoir accepté.
+      { path: "conditions-utilisation", element: <LegalDocumentPage key="terms" kind="terms" /> },
+      { path: "politique-confidentialite", element: <LegalDocumentPage key="privacy" kind="privacy" /> },
+      { path: "acceptation-conditions", loader: legalAcceptanceLoader, element: <LegalAcceptancePage /> },
       {
         element: <AuthLayout />,
         loader: ({ request }) => redirectIfSignedIn(request),
@@ -107,6 +114,7 @@ export const router = createBrowserRouter([
               { path: "depenses", loader: expensesLoader, element: <ExpensesPage /> },
               { path: "parametres", loader: settingsLoader, element: <SettingsPage /> },
               { path: "abonnement", loader: subscriptionLoader, element: <SubscriptionPage /> },
+              { path: "informations-juridiques", loader: legalInformationLoader, element: <LegalInformationPage /> },
             ],
           },
         ],
@@ -132,6 +140,7 @@ export const router = createBrowserRouter([
               { path: "abonnements", loader: adminSubscriptionsLoader, element: <AdminSubscriptionsPage /> },
               { path: "paiements", loader: adminPaymentsLoader, element: <AdminPaymentsPage /> },
               { path: "journal", loader: adminAuditLoader, element: <AdminAuditPage /> },
+              { path: "informations-juridiques", loader: legalInformationLoader, element: <LegalInformationPage /> },
             ],
           },
         ],

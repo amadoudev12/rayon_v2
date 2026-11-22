@@ -19,6 +19,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { href: "/admin/journal", label: "Journal d'audit", icon: "shield", section: "Abonnements" },
   { href: "/admin/statistiques", label: "Statistiques", icon: "chart", section: "Analytics" },
   { href: "/admin/profil", label: "Mon profil", icon: "userCircle", section: "Compte" },
+  { href: "/admin/informations-juridiques", label: "Informations juridiques", icon: "file", section: "Compte" },
 ];
 
 /** `/admin` n'est actif que sur la page d'accueil ; les autres le sont aussi sur leurs sous-pages. */

@@ -472,6 +472,22 @@ html:has(.landing) {
   }
 }
 
+/* Documents juridiques imprimés : encre sombre sur papier, même en thème sombre. */
+@media print {
+  :root[data-theme="dark"]:has(.legal-document) {
+    color-scheme: light;
+    --color-canvas: #ffffff;
+    --color-surface: #ffffff;
+    --color-slate-100: #f1f5f9;
+    --color-slate-200: #e2e8f0;
+    --color-slate-500: #64748b;
+    --color-slate-700: #334155;
+    --color-slate-900: #0f172a;
+    --color-amber-50: #fffbeb;
+    --color-amber-800: #92400e;
+  }
+}
+
 /* Chiffres alignés dans les montants et les tableaux. */
 .tabular {
   font-variant-numeric: tabular-nums;

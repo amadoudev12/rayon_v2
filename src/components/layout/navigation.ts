@@ -34,4 +34,5 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/depenses", label: "Dépenses", icon: "wallet", permission: "expense:manage", section: "Gestion" },
   { href: "/parametres", label: "Paramètres", icon: "settings", permission: "members:manage", section: "Gestion" },
   { href: "/abonnement", label: "Abonnement", icon: "crown", section: "Gestion" },
+  { href: "/informations-juridiques", label: "Informations juridiques", icon: "shield", section: "Gestion" },
 ];

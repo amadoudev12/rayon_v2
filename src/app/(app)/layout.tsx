@@ -5,6 +5,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { PageOutlet } from "@/components/layout/PageOutlet";
 import AppLoading from "./loading";
 import { SubscriptionBanner } from "@/components/ui/SubscriptionBanner";
+import { LegalUpdateNotice } from "@/components/legal/LegalUpdateNotice";
 import type { SubscriptionAccess } from "@/lib/subscription";
 
 type AppShellData = Omit<ComponentProps<typeof AppShell>, "children"> & {
@@ -31,6 +32,7 @@ export default function AppLayout() {
       entitlements={entitlements}
       unreadNotifications={unreadNotifications}
     >
+      <LegalUpdateNotice />
       <SubscriptionBanner access={subscription} canManage={canManageSubscription ?? false} />
       <PageOutlet fallback={<AppLoading />} />
     </AppShell>

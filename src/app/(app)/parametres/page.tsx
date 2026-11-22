@@ -7,6 +7,14 @@ import { Card } from "@/components/ui/Card";
 import { OrganizationForm } from "./OrganizationForm";
 import { StoresSection } from "./StoresSection";
 import { TeamSection } from "./TeamSection";
+import { Link } from "@/lib/navigation";
+import { PRIVACY_PATH, TERMS_PATH } from "@/lib/legal";
+
+const LEGAL_LINKS = [
+  { href: TERMS_PATH, label: "Conditions Générales d'Utilisation", newTab: true },
+  { href: PRIVACY_PATH, label: "Politique de confidentialité", newTab: true },
+  { href: "/informations-juridiques", label: "Historique de mes accords", newTab: false },
+];
 
 type SettingsPageData = {
   organization: ComponentProps<typeof OrganizationForm>["organization"];
@@ -61,6 +69,22 @@ export default function SettingsPage() {
 
         <SettingsSection title="Équipe" description="Les personnes qui ont accès à votre organisation.">
           <TeamSection members={members} stores={stores} currentUserId={currentUserId} ownerRole={Role.OWNER} />
+        </SettingsSection>
+
+        <SettingsSection title="Juridique" description="Documents qui encadrent votre compte et vos données.">
+          <ul className="divide-y divide-slate-100">
+            {LEGAL_LINKS.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  {...(link.newTab ? { target: "_blank", rel: "noopener" } : {})}
+                  className="block px-5 py-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </SettingsSection>
       </div>
     </div>

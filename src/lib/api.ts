@@ -10,12 +10,23 @@ import { redirect } from "react-router";
  */
 export const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
 
+/** Écran d'acceptation des documents juridiques. */
+const LEGAL_ACCEPTANCE_PATH = "/acceptation-conditions";
+
 /**
  * `fetch` vers le backend. `credentials: "include"` joint le cookie de
  * session (HttpOnly, invisible du JavaScript) à chaque requête.
+ *
+ * Accord juridique devenu nécessaire pendant la session (nouvelle version) :
+ * l'écran d'acceptation remplace la page, quelle que soit l'action en cours.
  */
-export function apiFetch(path: string, init?: RequestInit): Promise<Response> {
-  return fetch(`${API_URL}${path}`, { credentials: "include", ...init });
+export async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
+  const response = await fetch(`${API_URL}${path}`, { credentials: "include", ...init });
+  if (response.status === 403 && window.location.pathname !== LEGAL_ACCEPTANCE_PATH) {
+    const body = (await response.clone().json().catch(() => null)) as { code?: string } | null;
+    if (body?.code === "LEGAL_ACCEPTANCE_REQUIRED") window.location.assign(LEGAL_ACCEPTANCE_PATH);
+  }
+  return response;
 }
 
 /** Erreur de chargement d'une page, avec le code HTTP renvoyé par le backend. */
@@ -68,7 +79,7 @@ export async function loadPage<T>(path: string, request?: Request): Promise<T> {
   return body.data as T;
 }
 
-type AccountState = { status: "anonymous" | "onboarding" | "superadmin" | "suspended" | "member"; home: string };
+type AccountState = { status: "anonymous" | "onboarding" | "superadmin" | "suspended" | "legal_required" | "member"; home: string };
 
 /**
  * Pour les pages publiques (accueil, connexion, inscription) : un visiteur
