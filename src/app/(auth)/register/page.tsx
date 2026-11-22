@@ -11,46 +11,28 @@ import { FormField, inputClass } from "@/components/ui/FormField";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Alert } from "@/components/ui/Alert";
 import { apiFetch } from "@/lib/api";
-import { LegalConsent } from "@/components/legal/LegalConsent";
-import { useLegal, type LegalCatalog } from "@/lib/legal";
 
 export default function RegisterPage() {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
-  // Versions affichées, renvoyées avec l'accord.
-  const { data: documents, error: documentsError, reload: reloadDocuments } = useLegal<LegalCatalog>("");
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors, isSubmitting },
-  } = useForm<RegisterFormData>({ resolver: zodResolver(registerSchema), defaultValues: { accepteDocuments: false } });
+  } = useForm<RegisterFormData>({ resolver: zodResolver(registerSchema) });
 
   async function onSubmit(data: RegisterFormData) {
     setServerError(null);
-    if (!documents) {
-      setServerError("Les documents juridiques ne sont pas encore chargés. Réessayez dans un instant.");
-      return;
-    }
 
     const response = await apiFetch("/api/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...data,
-        termsVersion: documents.terms.version,
-        privacyVersion: documents.privacy.version,
-      }),
+      body: JSON.stringify(data),
     });
     const body = await response.json().catch(() => null);
 
     if (!response.ok) {
       setServerError(body?.message ?? "Impossible de créer le compte.");
-      if (body?.code === "LEGAL_VERSION_OUTDATED") {
-        // L'accord portait sur l'ancienne version : il est redemandé.
-        setValue("accepteDocuments", false);
-        reloadDocuments();
-      }
       return;
     }
 
@@ -105,19 +87,9 @@ export default function RegisterPage() {
           />
         </FormField>
 
-        <LegalConsent id="accepteDocuments" error={errors.accepteDocuments?.message} {...register("accepteDocuments")} />
-
-        {documentsError && (
-          <Alert tone="warning">
-            Les documents juridiques n&apos;ont pas pu être chargés, l&apos;inscription est momentanément impossible.{" "}
-            <button type="button" onClick={reloadDocuments} className="font-medium underline">
-              Réessayer
-            </button>
-          </Alert>
-        )}
         {serverError && <Alert>{serverError}</Alert>}
 
-        <Button type="submit" size="lg" loading={isSubmitting} disabled={isSubmitting || !documents} className="w-full">
+        <Button type="submit" size="lg" loading={isSubmitting} className="w-full">
           Créer mon compte
         </Button>
       </form>

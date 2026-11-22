@@ -4,7 +4,6 @@ import { loadPage } from "@/lib/api";
 import { useDocumentTitle } from "@/lib/document";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { PageOutlet } from "@/components/layout/PageOutlet";
-import { LegalUpdateNotice } from "@/components/legal/LegalUpdateNotice";
 import AdminLoading from "./loading";
 
 type AdminShellData = Omit<ComponentProps<typeof AdminShell>, "children">;
@@ -23,7 +22,6 @@ export default function AdminLayout() {
 
   return (
     <AdminShell user={user} alerts={alerts}>
-      <LegalUpdateNotice />
       <PageOutlet fallback={<AdminLoading />} />
     </AdminShell>
   );

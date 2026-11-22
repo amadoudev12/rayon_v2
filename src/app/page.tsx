@@ -1,7 +1,6 @@
 import { Link } from "@/lib/navigation";
 import { useDocumentTitle } from "@/lib/document";
 import { useForceLightTheme } from "@/lib/theme";
-import { PRIVACY_PATH, TERMS_PATH } from "@/lib/legal";
 import { Icon } from "@/components/ui/Icon";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { PreviewTabs } from "@/components/landing/PreviewTabs";
@@ -385,7 +384,7 @@ export default function HomePage() {
       </main>
 
       <footer className="border-t border-slate-200/80 bg-white px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2">
             <Logo />
             <p className="mt-4 max-w-sm text-sm leading-6 text-slate-600">
@@ -415,18 +414,6 @@ export default function HomePage() {
               </li>
               <li>
                 <FooterLink href={REGISTER_HREF}>Créer un compte</FooterLink>
-              </li>
-            </ul>
-          </nav>
-
-          <nav aria-label="Informations juridiques">
-            <p className="text-sm font-semibold text-slate-900">Juridique</p>
-            <ul className="mt-3 space-y-2">
-              <li>
-                <FooterLink href={TERMS_PATH}>Conditions d&apos;utilisation</FooterLink>
-              </li>
-              <li>
-                <FooterLink href={PRIVACY_PATH}>Politique de confidentialité</FooterLink>
               </li>
             </ul>
           </nav>

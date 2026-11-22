@@ -112,9 +112,6 @@ export function AdminShell({
             <MenuItem href="/admin/profil" icon="userCircle">
               Mon profil
             </MenuItem>
-            <MenuItem href="/admin/informations-juridiques" icon="file">
-              Informations juridiques
-            </MenuItem>
           </UserMenu>
         </>
       }

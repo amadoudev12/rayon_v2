@@ -1,7 +1,6 @@
 import { Icon } from "@/components/ui/Icon";
 import { BrandMark } from "./BrandMark";
 import { ThemeMenu } from "./HeaderMenus";
-import { LegalFooterLinks } from "@/components/legal/LegalConsent";
 
 const HIGHLIGHTS = [
   { icon: "cart", text: "Ventes, crédits et encaissements enregistrés en quelques secondes" },
@@ -76,7 +75,6 @@ export function AuthShell({
             {children}
           </div>
         </main>
-        <LegalFooterLinks className="px-4 pb-6" />
       </div>
     </div>
   );

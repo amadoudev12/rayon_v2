@@ -131,9 +131,6 @@ export function AppShell({
             <MenuItem href="/changer-mot-de-passe" icon="lock">
               Mot de passe et appareils
             </MenuItem>
-            <MenuItem href="/informations-juridiques" icon="shield">
-              Informations juridiques
-            </MenuItem>
           </UserMenu>
         </>
       }

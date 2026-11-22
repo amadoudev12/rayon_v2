@@ -23,12 +23,6 @@ export const registerSchema = z.object({
     .min(8, "Le mot de passe doit contenir au moins 8 caractères.")
     .regex(/[A-Za-z]/, "Le mot de passe doit contenir au moins une lettre.")
     .regex(/[0-9]/, "Le mot de passe doit contenir au moins un chiffre."),
-  accepteDocuments: z
-    .boolean()
-    .refine(
-      (value) => value,
-      "Vous devez accepter les Conditions Générales d'Utilisation et la Politique de confidentialité pour créer un compte.",
-    ),
 });
 
 export type RegisterFormData = z.infer<typeof registerSchema>;
