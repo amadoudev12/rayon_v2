@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "@/lib/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,9 +10,11 @@ import { Button } from "@/components/ui/Button";
 import { FormField, inputClass, selectClass } from "@/components/ui/FormField";
 import { Alert } from "@/components/ui/Alert";
 import { Icon } from "@/components/ui/Icon";
+import { ImportProductsModal } from "@/app/(app)/produits/ImportProductsModal";
+import { StarterCatalogModal } from "@/app/(app)/produits/StarterCatalogModal";
 import { apiFetch } from "@/lib/api";
 
-const STEPS = ["Votre boutique", "Premier produit", "C'est parti !"] as const;
+const STEPS = ["Votre boutique", "Vos produits", "C'est parti !"] as const;
 
 const CURRENCIES = [
   { value: "XOF", label: "Franc CFA (XOF)" },
@@ -66,6 +68,16 @@ export function OnboardingWizard() {
   const [step, setStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [productSkipped, setProductSkipped] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [catalogOpen, setCatalogOpen] = useState(false);
+  const imported = useRef(false);
+
+  // L'étape suivante attend la fermeture de la fenêtre : le bilan de l'import reste lisible.
+  function closeImport() {
+    setImportOpen(false);
+    setCatalogOpen(false);
+    if (imported.current) setStep(2);
+  }
 
   const orgForm = useForm<OnboardingFormInput, unknown, OnboardingFormData>({
     resolver: zodResolver(onboardingSchema),
@@ -174,8 +186,24 @@ export function OnboardingWizard() {
 
       {step === 1 && (
         <form onSubmit={productForm.handleSubmit(submitProduct)} className="space-y-4">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <p className="text-sm font-medium text-slate-900">Ajoutez plusieurs produits d&apos;un coup</p>
+            <p className="mt-0.5 text-sm text-slate-600">
+              Cochez ce que vous vendez dans une liste adaptée à votre activité, ou importez votre fichier Excel.
+            </p>
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <Button type="button" variant="secondary" onClick={() => setCatalogOpen(true)}>
+                <Icon name="clipboard" className="h-4 w-4" />
+                Choisir dans une liste
+              </Button>
+              <Button type="button" variant="secondary" onClick={() => setImportOpen(true)}>
+                <Icon name="upload" className="h-4 w-4" />
+                Importer un fichier Excel
+              </Button>
+            </div>
+          </div>
           <p className="text-sm text-slate-600">
-            Ajoutez votre premier produit pour commencer à vendre. Vous pourrez en ajouter d&apos;autres ensuite.
+            Sinon, ajoutez un premier produit pour commencer à vendre. Vous pourrez en ajouter d&apos;autres ensuite.
           </p>
           <FormField label="Nom du produit" htmlFor="nom" error={productForm.formState.errors.nom?.message}>
             <input id="nom" className={inputClass} {...productForm.register("nom")} />
@@ -220,6 +248,21 @@ export function OnboardingWizard() {
           </div>
         </form>
       )}
+
+      <StarterCatalogModal
+        open={catalogOpen}
+        onClose={closeImport}
+        onImported={() => {
+          imported.current = true;
+        }}
+      />
+      <ImportProductsModal
+        open={importOpen}
+        onClose={closeImport}
+        onImported={() => {
+          imported.current = true;
+        }}
+      />
 
       {step === 2 && (
         <div className="space-y-6 text-center">

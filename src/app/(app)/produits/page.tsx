@@ -9,6 +9,7 @@ import { SelectFilter } from "@/components/ui/SelectFilter";
 import { Pagination } from "@/components/ui/Pagination";
 import { ProductsTable } from "./ProductsTable";
 import { NewProductButton } from "./NewProductButton";
+import { StarterCatalogButton } from "./StarterCatalogButton";
 import { ImportProductsButton } from "./ImportProductsButton";
 
 type ProductsPageData = {
@@ -29,6 +30,9 @@ export default function ProductsPage() {
   const params = useSearchParamsRecord();
   const { products, categories, canManage, currency, page, totalPages, total } = useLoaderData<ProductsPageData>();
 
+  // Les listes par métier ne servent qu'au démarrage : catalogue vide, sans recherche ni filtre.
+  const catalogEmpty = total === 0 && !params.search && !params.categoryId && !params.status;
+
   return (
     <div>
       <PageHeader
@@ -37,6 +41,7 @@ export default function ProductsPage() {
         action={
           canManage ? (
             <>
+              {catalogEmpty && <StarterCatalogButton />}
               <ImportProductsButton />
               <NewProductButton categories={categories} />
             </>
