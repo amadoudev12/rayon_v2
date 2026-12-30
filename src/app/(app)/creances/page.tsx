@@ -10,8 +10,10 @@ import { SearchInput } from "@/components/ui/SearchInput";
 import { Pagination } from "@/components/ui/Pagination";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { TableContainer, Table, Thead, Th, Tr, Td } from "@/components/ui/Table";
+import { whatsappLink } from "@/lib/commercial-document";
 import { documentNumber, formatDate, formatMoney, formatNumber } from "@/lib/format";
 import { SaleDetailsModal } from "../ventes/SaleDetailsModal";
 import { PaymentModal, type PaymentTarget } from "./PaymentModal";
@@ -26,12 +28,14 @@ type Credit = {
   dernierPaiement: string | null;
   dateEcheance: string | null;
   enRetard: boolean;
-  client: { id: number; nom: string; telephone: string | null } | null;
+  /** `whatsapp` : numéro international, null s'il est absent ou douteux. */
+  client: { id: number; nom: string; telephone: string | null; whatsapp: string | null } | null;
 };
 
 type CreditsPageData = {
   credits: Credit[];
   summary: { outstanding: number; count: number };
+  storeName: string;
   canCollect: boolean;
   canReturn: boolean;
   canRefund: boolean;
@@ -46,6 +50,20 @@ export function loader({ request }: LoaderFunctionArgs) {
   return loadPage<CreditsPageData>("/creances", request);
 }
 
+/** Lien vers la conversation du client, message prérempli : le commerçant le relit avant de l'envoyer. */
+function reminderLink(credit: Credit, storeName: string, currency: string): string | null {
+  if (!credit.client?.whatsapp) return null;
+  const due = credit.dateEcheance
+    ? credit.enRetard
+      ? ` L'échéance était le ${formatDate(credit.dateEcheance)}.`
+      : ` L'échéance est le ${formatDate(credit.dateEcheance)}.`
+    : "";
+  return whatsappLink(
+    credit.client.whatsapp,
+    `Bonjour ${credit.client.nom}, sauf erreur de notre part, il reste ${formatMoney(credit.resteAPayer, currency)} à régler sur votre achat du ${formatDate(credit.creeLe)} chez ${storeName} (${documentNumber("VTE", credit.id)}).${due} Merci de votre confiance !`,
+  );
+}
+
 const STATUS_FILTERS = [
   { value: "en_cours", label: "En cours" },
   { value: "en_retard", label: "En retard" },
@@ -56,7 +74,7 @@ const STATUS_FILTERS = [
 export default function CreditsPage() {
   const params = useSearchParamsRecord();
   const router = useRouter();
-  const { credits, summary, canCollect, canReturn, canRefund, canViewFinance, currency, page, totalPages, total } = useLoaderData<CreditsPageData>();
+  const { credits, summary, storeName, canCollect, canReturn, canRefund, canViewFinance, currency, page, totalPages, total } = useLoaderData<CreditsPageData>();
   const status = params.statut ?? "en_cours";
   const [viewingId, setViewingId] = useState<number | null>(null);
   const [paying, setPaying] = useState<PaymentTarget | null>(null);
@@ -138,11 +156,30 @@ export default function CreditsPage() {
               <tbody>
                 {credits.map((credit) => {
                   const settled = credit.resteAPayer <= 0;
+                  const reminder = settled ? null : reminderLink(credit, storeName, currency);
                   return (
                     <Tr key={credit.id} onClick={() => setViewingId(credit.id)}>
                       <Td className="min-w-48 font-medium text-slate-900">
                         {credit.client?.nom ?? "Client de passage"}
                         {credit.client?.telephone && <span className="block text-xs font-normal text-slate-500">{credit.client.telephone}</span>}
+                      {canCollect && reminder && (
+                        <a
+                          href={reminder}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(event) => event.stopPropagation()}
+                          aria-label={`Relancer ${credit.client?.nom} sur WhatsApp`}
+                          className="-ml-2 mt-0.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-[13px] font-medium text-emerald-700 transition-colors hover:bg-emerald-50"
+                        >
+                          <WhatsAppIcon className="h-4 w-4" />
+                          Relancer
+                        </a>
+                      )}
+                      {canCollect && !settled && credit.client && !reminder && (
+                        <span className="mt-0.5 block text-xs font-normal text-slate-500">
+                          {credit.client.telephone ? "Numéro à vérifier pour relancer" : "Ajoutez un numéro pour relancer"}
+                        </span>
+                      )}
                       </Td>
                       <Td className="tabular whitespace-nowrap">{documentNumber("VTE", credit.id)}</Td>
                       <Td className="whitespace-nowrap text-slate-500">

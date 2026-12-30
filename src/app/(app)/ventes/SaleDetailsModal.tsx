@@ -69,7 +69,7 @@ type SaleDetails = {
     creePar: Person;
     lignes: { id: number; quantite: number; montant: Money; remiseEnStock: boolean; produit: { nom: string; unite: string } }[];
   }[];
-  client: { id: number; nom: string; telephone: string | null } | null;
+  client: { id: number; nom: string; telephone: string | null; whatsapp?: string | null } | null;
   vendeur: { id: number; prenom: string; nom: string };
   boutique: { id: number; nom: string; adresse: string | null; telephone: string | null; organisation: { nom: string } };
 };
@@ -419,7 +419,7 @@ export function SaleDetailsModal({
                 document={saleReceipt(sale, currency)}
                 printLabel="Imprimer le reçu"
                 downloadLabel="Reçu PDF"
-                phone={sale.client?.telephone}
+                phone={sale.client?.whatsapp}
                 shareMessage={`Bonjour ${sale.client?.nom ?? ""}, voici votre reçu ${number} : total ${formatMoney(Number(sale.total), currency)}, payé ${formatMoney(Number(sale.montantPaye), currency)}${resteAPayer > 0 ? `, reste à payer ${formatMoney(resteAPayer, currency)}` : ""}. Merci !`}
               />
               {canCollect && !isCancelled && resteAPayer > 0 && (

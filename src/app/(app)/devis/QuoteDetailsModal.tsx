@@ -30,7 +30,7 @@ type QuoteDetails = {
     sousTotal: string | number;
     produit: { id: number; unite: string } | null;
   }[];
-  client: { id: number; nom: string; telephone: string | null; email: string | null; adresse: string | null } | null;
+  client: { id: number; nom: string; telephone: string | null; whatsapp?: string | null; email: string | null; adresse: string | null } | null;
   creePar: { prenom: string; nom: string };
   boutique: { nom: string; adresse: string | null; telephone: string | null; organisation: { nom: string } };
 };
@@ -214,7 +214,7 @@ export function QuoteDetailsModal({
             <DocumentActions
               document={quoteDocument(quote, currency)}
               printLabel="Imprimer le devis"
-              phone={quote.client?.telephone}
+              phone={quote.client?.whatsapp}
               shareMessage={`Bonjour ${clientName}, voici notre devis ${number} d'un montant de ${formatMoney(Number(quote.total), currency)}${quote.valableJusquAu ? `, valable jusqu'au ${formatDate(quote.valableJusquAu)}` : ""}.`}
             />
             {canConvert && !quote.venteId && (
