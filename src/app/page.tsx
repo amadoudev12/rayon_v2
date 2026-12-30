@@ -3,11 +3,13 @@ import { useDocumentTitle } from "@/lib/document";
 import { useForceLightTheme } from "@/lib/theme";
 import { Icon } from "@/components/ui/Icon";
 import { LandingNav } from "@/components/landing/LandingNav";
+import { Pricing, useCatalog } from "@/components/landing/Pricing";
 import { PreviewTabs } from "@/components/landing/PreviewTabs";
 import { DashboardMockup, SaleMockup, SalesMockup, StockMockup } from "@/components/landing/mockups";
+import { HOME_WHATSAPP_HREF, WhatsAppButton } from "@/components/landing/WhatsApp";
 import { CtaLink, LANDING_LINKS, LOGIN_HREF, Logo, REGISTER_HREF, SectionHeading } from "@/components/landing/parts";
 
-// Page d'accueil publique. Entièrement statique : les visiteurs déjà
+// Page d'accueil publique. Seuls les tarifs viennent du serveur ; les visiteurs déjà
 // connectés sont redirigés vers leur espace avant d'arriver ici (voir
 // `router.tsx`).
 
@@ -138,6 +140,8 @@ export default function HomePage() {
   useDocumentTitle(PAGE_TITLE, PAGE_DESCRIPTION);
   // Visuel marketing figé : la page reste en thème clair, quel que soit le choix de l'utilisateur.
   useForceLightTheme();
+  const catalogState = useCatalog();
+  const trialDays = catalogState.catalog?.trialDays;
 
   return (
     <div className="landing min-h-full bg-white">
@@ -171,13 +175,16 @@ export default function HomePage() {
               </p>
               <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
                 <CtaLink href={REGISTER_HREF} size="lg">
-                  Créer un compte
+                  Essayer gratuitement
                   <Icon name="arrowRight" className="h-4 w-4" />
                 </CtaLink>
                 <CtaLink href={LOGIN_HREF} size="lg" variant="secondary">
                   Se connecter
                 </CtaLink>
               </div>
+              <p className="mt-4 text-sm text-slate-600">
+                {trialDays ? `${trialDays} jours d'essai gratuit` : "Essai gratuit"}, sans carte bancaire.
+              </p>
               <Link
                 href="/demo"
                 className="mt-5 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-brand-700 transition-colors hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/60 focus-visible:ring-offset-2"
@@ -351,8 +358,10 @@ export default function HomePage() {
           </div>
         </section>
 
+        <Pricing state={catalogState} />
+
         {/* Appel à l'action final */}
-        <section className="px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
+        <section className="px-4 pb-20 sm:px-6 sm:pb-24 lg:px-8">
           <div className="reveal relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-slate-900 px-6 py-14 text-center sm:px-12 sm:py-20">
             <div
               aria-hidden
@@ -371,7 +380,7 @@ export default function HomePage() {
               </p>
               <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
                 <CtaLink href={REGISTER_HREF} size="lg" variant="light">
-                  Créer un compte
+                  Essayer gratuitement
                   <Icon name="arrowRight" className="h-4 w-4" />
                 </CtaLink>
                 <CtaLink href={LOGIN_HREF} size="lg" variant="outlineLight">
@@ -415,6 +424,18 @@ export default function HomePage() {
               <li>
                 <FooterLink href={REGISTER_HREF}>Créer un compte</FooterLink>
               </li>
+              {HOME_WHATSAPP_HREF && (
+                <li>
+                  <a
+                    href={HOME_WHATSAPP_HREF}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-slate-600 transition-colors hover:text-brand-700"
+                  >
+                    Nous écrire sur WhatsApp
+                  </a>
+                </li>
+              )}
             </ul>
           </nav>
         </div>
@@ -423,6 +444,8 @@ export default function HomePage() {
           <p className="text-xs text-slate-400">Rayon · Gestion de magasin</p>
         </div>
       </footer>
+
+      <WhatsAppButton />
     </div>
   );
 }

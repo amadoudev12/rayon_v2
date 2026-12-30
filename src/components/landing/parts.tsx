@@ -11,6 +11,7 @@ export const LANDING_LINKS = [
   { href: "#fonctionnement", label: "Comment ça marche" },
   { href: "#apercu", label: "Aperçu" },
   { href: "#avantages", label: "Avantages" },
+  { href: "#tarifs", label: "Tarifs" },
 ] as const;
 
 /** Logo de l'application : même pictogramme que l'icône du site et les écrans de connexion. */

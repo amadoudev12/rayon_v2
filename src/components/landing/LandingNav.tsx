@@ -37,7 +37,7 @@ export function LandingNav() {
             <CtaLink href={LOGIN_HREF} variant="ghost">
               Se connecter
             </CtaLink>
-            <CtaLink href={REGISTER_HREF}>Créer un compte</CtaLink>
+            <CtaLink href={REGISTER_HREF}>Essai gratuit</CtaLink>
           </div>
           <button
             type="button"
@@ -67,7 +67,7 @@ export function LandingNav() {
             ))}
             <div className="mt-3 grid grid-cols-1 gap-2 border-t border-slate-100 pt-4 sm:hidden">
               <CtaLink href={REGISTER_HREF} size="lg" onClick={() => setOpen(false)}>
-                Créer un compte
+                Essai gratuit
               </CtaLink>
               <CtaLink href={LOGIN_HREF} size="lg" variant="secondary" onClick={() => setOpen(false)}>
                 Se connecter

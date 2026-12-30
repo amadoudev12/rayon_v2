@@ -74,15 +74,40 @@ type AccountState = { status: "anonymous" | "onboarding" | "superadmin" | "suspe
  * Pour les pages publiques (accueil, connexion, inscription) : un visiteur
  * déjà connecté est envoyé directement vers son espace. Si le backend est
  * injoignable, la page publique s'affiche normalement.
+ *
+ * Si le backend tarde (mise en veille chez l'hébergeur), la page s'affiche
+ * sans attendre ; un visiteur connecté est redirigé dès la réponse, sauf s'il
+ * a changé de page entre-temps.
  */
 export async function redirectIfSignedIn(request: Request): Promise<null> {
-  let account: AccountState | null = null;
+  const session = signedInHome(request.signal);
+  const late = Symbol("late");
+  const home = await Promise.race([
+    session,
+    new Promise<typeof late>((resolve) => setTimeout(() => resolve(late), SESSION_WAIT_MS)),
+  ]);
+  if (home === late) {
+    const { pathname } = new URL(request.url);
+    void session.then((lateHome) => {
+      if (lateHome && window.location.pathname === pathname) window.location.replace(lateHome);
+    });
+    return null;
+  }
+  if (home) throw redirect(home);
+  return null;
+}
+
+/** Attente maximale de la session avant d'afficher une page publique. */
+const SESSION_WAIT_MS = 800;
+
+/** Espace du visiteur connecté ; null s'il est anonyme ou si le backend ne répond pas. */
+async function signedInHome(signal: AbortSignal): Promise<string | null> {
   try {
-    const response = await apiFetch("/api/auth/session", { signal: request.signal });
-    if (response.ok) account = ((await response.json()) as { data: AccountState }).data;
+    const response = await apiFetch("/api/auth/session", { signal });
+    if (!response.ok) return null;
+    const account = ((await response.json()) as { data: AccountState }).data;
+    return account.status === "anonymous" ? null : account.home;
   } catch {
     return null;
   }
-  if (account && account.status !== "anonymous") throw redirect(account.home);
-  return null;
 }
